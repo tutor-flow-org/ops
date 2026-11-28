@@ -722,7 +722,79 @@
         "tests/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
         "tests/test_assignments.py::test_bank_owner_role_and_csrf",
         "tests/test_assignments.py::test_file_attachment_and_deletion_race",
-        "tests/test_assignments.py::test_migration_and_storage_owner_constraints"
+        "tests/test_assignments.py::test_migration_and_storage_owner_constraints",
+        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+      ]
+    },
+    "BR-110": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
+        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+      ]
+    },
+    "BR-111": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped"
+      ]
+    },
+    "BR-112": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
+      ]
+    },
+    "BR-113": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
+      ]
+    },
+    "BR-114": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
+      ]
+    },
+    "BR-115": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation",
+        "tests/test_interactive_tests.py::test_test_migration_preserves_bank_and_refuses_data_loss",
+        "tests/test_interactive_tests.py::test_test_attachment_and_file_delete_race"
+      ]
+    },
+    "BR-116": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
+        "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped"
+      ]
+    },
+    "BR-117": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
+      ]
+    },
+    "BR-118": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
+      ]
+    },
+    "BR-119": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
+      ]
+    },
+    "BR-120": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+      ]
+    },
+    "BR-121": {
+      "pytest": [
+        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
       ]
     }
   }
