@@ -691,6 +691,39 @@
         "tests/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
         "tests/test_child_accounts_api.py::test_child_creation_races_with_invited_registration"
       ]
+    },
+    "BR-101": {
+      "pytest": [
+        "tests/test_assignments.py::test_bank_search_collection_membership_and_delete",
+        "tests/test_assignments.py::test_migration_and_storage_owner_constraints"
+      ]
+    },
+    "BR-102": {
+      "pytest": [
+        "tests/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
+        "tests/test_assignments.py::test_invalid_material_and_unsafe_uploads",
+        "tests/test_assignments.py::test_upload_uses_configured_limit_without_relaxing_json_limit",
+        "tests/test_assignments.py::test_content_and_file_validation_without_database",
+        "tests/test_assignments.py::test_file_attachment_and_deletion_race"
+      ]
+    },
+    "BR-103": {
+      "pytest": [
+        "tests/test_assignments.py::test_bank_search_collection_membership_and_delete"
+      ]
+    },
+    "BR-108": {
+      "pytest": [
+        "tests/test_assignments.py::test_bank_search_collection_membership_and_delete"
+      ]
+    },
+    "BR-109": {
+      "pytest": [
+        "tests/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
+        "tests/test_assignments.py::test_bank_owner_role_and_csrf",
+        "tests/test_assignments.py::test_file_attachment_and_deletion_race",
+        "tests/test_assignments.py::test_migration_and_storage_owner_constraints"
+      ]
     }
   }
 }
