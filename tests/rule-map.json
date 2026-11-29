@@ -723,7 +723,8 @@
         "tests/test_assignments.py::test_bank_owner_role_and_csrf",
         "tests/test_assignments.py::test_file_attachment_and_deletion_race",
         "tests/test_assignments.py::test_migration_and_storage_owner_constraints",
-        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation",
+        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-110": {
@@ -767,7 +768,8 @@
       "pytest": [
         "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
         "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
-        "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped"
+        "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped",
+        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-117": {
@@ -795,6 +797,82 @@
       "pytest": [
         "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
         "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+      ]
+    },
+    "BR-122": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned",
+        "tests/test_assigned_work.py::test_lesson_snapshot_recipients_support_exclusions"
+      ]
+    },
+    "BR-123": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ]
+    },
+    "BR-124": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ]
+    },
+    "BR-126": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ]
+    },
+    "BR-127": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ]
+    },
+    "BR-134": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ]
+    },
+    "BR-104": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+      ]
+    },
+    "BR-107": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+      ]
+    },
+    "BR-125": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+      ]
+    },
+    "BR-131": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+      ]
+    },
+    "BR-128": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+      ]
+    },
+    "BR-129": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+      ]
+    },
+    "BR-130": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+      ]
+    },
+    "BR-132": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+      ]
+    },
+    "BR-133": {
+      "pytest": [
+        "tests/test_assigned_work.py::test_lesson_snapshot_recipients_support_exclusions"
       ]
     }
   }
