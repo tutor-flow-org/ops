@@ -72,6 +72,10 @@
         "tests/test_students_domain.py::test_card_requires_name_and_preserves_independent_ids",
         "tests/test_students_domain.py::test_direct_card_construction_enforces_invariants",
         "tests/test_students_domain.py::test_card_updates_normalize_values_and_reject_clearing_name"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts",
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-006": {
@@ -94,12 +98,18 @@
         "tests/test_students_domain.py::test_money_rejects_invalid_amount",
         "tests/test_students_domain.py::test_money_preserves_exact_rubles_and_accepts_zero",
         "tests/test_students_storage.py::test_database_protects_price_card_owner_and_connection_uniqueness"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-007": {
       "pytest": [
         "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
         "tests/test_students_api.py::test_invitation_flow_works_with_one_database_connection"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-008": {
@@ -286,6 +296,9 @@
         "tests/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total",
         "tests/test_groups_api.py::test_group_mutations_validate_csrf_money_and_page_bounds",
         "tests/test_groups_storage.py::test_upgrade_preserves_existing_cards_and_orm_matches_schema"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-027": {
@@ -321,6 +334,9 @@
         "tests/test_groups_api.py::test_concurrent_join_and_card_archive_leave_no_current_membership",
         "tests/test_groups_api.py::test_concurrent_duplicate_join_and_large_total_are_exact",
         "tests/test_groups_storage.py::test_database_rejects_cross_owner_duplicate_and_invalid_memberships"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-093": {
@@ -356,6 +372,9 @@
         "tests/test_card_responsibilities.py::test_concurrent_first_student_and_adult_connections_assign_only_one_responsible",
         "tests/test_responsibilities_storage.py::test_migration_assigns_only_unambiguous_existing_connection_and_fk_revokes_it",
         "tests/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-028": {
@@ -366,12 +385,18 @@
         "tests/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable",
         "tests/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
         "tests/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-029": {
       "pytest": [
         "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
         "tests/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-030": {
@@ -492,6 +517,9 @@
         "tests/test_series_storage.py::test_upgrade_preserves_old_lesson_history_and_rejects_duplicate_occurrence",
         "tests/test_series_api.py::test_calendar_materializes_lesson_that_starts_before_requested_interval",
         "tests/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-042": {
@@ -529,6 +557,9 @@
         "tests/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
         "tests/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
         "tests/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
+      ],
+      "playwright": [
+        "teacher-workspace.spec.ts"
       ]
     },
     "BR-041": {
@@ -553,6 +584,9 @@
         "tests/test_lesson_changes_domain.py::test_request_validates_time_version_and_participant",
         "tests/test_lesson_changes_api.py::test_reschedule_request_is_versioned_and_concurrent_decision_runs_once",
         "tests/test_lesson_changes_api.py::test_withdraw_reject_permissions_and_csrf"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-046": {
@@ -635,6 +669,9 @@
       "pytest": [
         "tests/test_availability_api.py::test_instant_booking_replays_and_preserves_remaining_slots",
         "tests/test_availability_api.py::test_approval_reserves_expires_and_teacher_accepts_current_request"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-066": {
@@ -642,17 +679,26 @@
         "tests/test_availability_domain.py::test_reservation_is_single_decision_and_expires_before_start",
         "tests/test_availability_api.py::test_publication_change_invalidates_reservation_and_stale_versions",
         "tests/test_availability_api.py::test_booking_audit_failure_rolls_back_claim_and_lesson"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-067": {
       "pytest": [
         "tests/test_availability_api.py::test_observer_permissions_responsibility_transfer_and_foreign_owner",
         "tests/test_availability_api.py::test_database_rejects_booking_with_foreign_publication_owner"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-068": {
       "pytest": [
         "tests/test_availability_api.py::test_blocks_breaks_and_group_visibility_with_recurring_windows"
+      ],
+      "playwright": [
+        "participant-booking.spec.ts"
       ]
     },
     "BR-069": {
@@ -696,6 +742,9 @@
       "pytest": [
         "tests/test_assignments.py::test_bank_search_collection_membership_and_delete",
         "tests/test_assignments.py::test_migration_and_storage_owner_constraints"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-102": {
@@ -705,6 +754,9 @@
         "tests/test_assignments.py::test_upload_uses_configured_limit_without_relaxing_json_limit",
         "tests/test_assignments.py::test_content_and_file_validation_without_database",
         "tests/test_assignments.py::test_file_attachment_and_deletion_race"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-103": {
@@ -732,6 +784,9 @@
         "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
         "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
         "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-111": {
@@ -770,6 +825,9 @@
         "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
         "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped",
         "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-117": {
@@ -808,6 +866,9 @@
     "BR-123": {
       "pytest": [
         "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-124": {
@@ -818,6 +879,9 @@
     "BR-126": {
       "pytest": [
         "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-127": {
