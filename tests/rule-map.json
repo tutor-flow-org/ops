@@ -696,6 +696,9 @@
       "pytest": [
         "tests/test_assignments.py::test_bank_search_collection_membership_and_delete",
         "tests/test_assignments.py::test_migration_and_storage_owner_constraints"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-102": {
@@ -705,6 +708,9 @@
         "tests/test_assignments.py::test_upload_uses_configured_limit_without_relaxing_json_limit",
         "tests/test_assignments.py::test_content_and_file_validation_without_database",
         "tests/test_assignments.py::test_file_attachment_and_deletion_race"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-103": {
@@ -732,6 +738,9 @@
         "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
         "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
         "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-111": {
@@ -770,6 +779,9 @@
         "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
         "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped",
         "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-117": {
@@ -808,6 +820,9 @@
     "BR-123": {
       "pytest": [
         "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-124": {
@@ -818,6 +833,9 @@
     "BR-126": {
       "pytest": [
         "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+      ],
+      "playwright": [
+        "teaching-materials.spec.ts"
       ]
     },
     "BR-127": {
