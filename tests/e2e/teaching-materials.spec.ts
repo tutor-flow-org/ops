@@ -35,13 +35,11 @@ test("преподаватель сохраняет материал, готов
   await page.getByRole("button", { name: "Новый материал", exact: true }).first().click();
   await page.getByPlaceholder("Например, Уравнения с одной переменной").fill("Материал E2E");
   await page.getByLabel("Условие задания", { exact: true }).fill("Решите уравнение 2x = 8");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "condition.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Условие"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "condition.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Условие"),
+  });
   await page.getByRole("button", { name: "Сохранить материал" }).click();
   await expect(page.getByRole("heading", { name: "Материал E2E" })).toBeVisible();
   const download = page.waitForEvent("download");
