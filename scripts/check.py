@@ -3,7 +3,6 @@
 import argparse
 import json
 import os
-import re
 import socket
 import subprocess
 import sys
@@ -69,73 +68,45 @@ def browser(args=(), script="test:e2e"):
                script.replace(":", "-"), env={**e2e_environment(), "TUTORFLOW_TEST_MAILPIT": ""})
 
 
-def resolve_pytest_selector(selector):
-    """Явная совместимость путей тестов на время межрепозиторного перехода."""
-    path, separator, name = selector.partition("::")
-    if not separator or not name:
-        raise ValueError(f"Некорректный селектор: {selector}")
-    aliases = json.loads((ROOT / "tests/backend-test-paths.json").read_text())
-    inverse = {new: old for old, new in aliases.items()}
-    for candidate in (path, aliases.get(path), inverse.get(path)):
-        if candidate and (BACKEND / candidate).is_file():
-            return candidate + "::" + name
-    raise ValueError(f"Не найден тест: {selector}")
+def rule_inventory():
+    from rule_inventory import collect, validate
 
-
-def check_rule_map():
-    """Проверяет существование всех адресных pytest-селекторов."""
-    mapping = json.loads((ROOT / "tests/rule-map.json").read_text())["rules"]
-    selectors = {
-        resolve_pytest_selector(selector)
-        for runners in mapping.values()
-        for selector in runners.get("pytest", [])
-    }
-    result = subprocess.run(
-        ["uv", "run", "--locked", "pytest", "--collect-only", "-q"],
-        cwd=BACKEND, capture_output=True, text=True,
-    )
-    if result.returncode:
-        print(result.stdout[-2000:], result.stderr[-2000:], file=sys.stderr)
-        return False
-    collected = {line.split("[", 1)[0] for line in result.stdout.splitlines() if "::" in line}
-    missing = selectors - collected
-    if missing:
-        print("Отсутствуют тесты:", *sorted(missing), sep="\n", file=sys.stderr)
-    print(f"Карта BR: {len(selectors)} pytest-селекторов; отсутствуют {len(missing)}")
-    return not missing
-
-
-def rule(ids):
     sys.path.insert(0, str(DOCS / "scripts"))
     from specification import business_rule_ids
 
-    known = business_rule_ids(DOCS)
-    mapping = json.loads((ROOT / "tests/rule-map.json").read_text())["rules"]
+    mapping = collect(BACKEND, ROOT / "tests/e2e", e2e_environment())
+    required = json.loads((ROOT / "tests/rule-runners.json").read_text())
+    validate(mapping, required, business_rule_ids(DOCS))
+    output = ROOT / ".artifacts/rule-map.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps({"rules": mapping}, indent=2, ensure_ascii=False) + "\n")
+    print(f"Карта BR: {len(mapping)} правил, {sum(len(ids) for runners in mapping.values() for ids in runners.values())} связей; {output.relative_to(ROOT)}")
+    return mapping
+
+
+def check_rule_map():
+    rule_inventory()
+    return True
+
+
+def rule(ids):
+    mapping = rule_inventory()
     commands = []
-    build = False
-    for identifier in ids:
-        if identifier not in known or identifier not in mapping:
+    for identifier in dict.fromkeys(ids):
+        if identifier not in mapping:
             raise ValueError(f"{identifier}: нет требования или карты тестов")
-        for runner, selectors in mapping[identifier].items():
-            if not isinstance(selectors, list) or not selectors:
-                raise ValueError(f"{identifier}: пустая карта тестов")
-            for selector in selectors:
-                if runner == "pytest" and re.fullmatch(r"tests/[^\s:]+\.py::.+", selector):
-                    commands.append(("pytest", identifier, resolve_pytest_selector(selector)))
-                elif runner == "playwright" and re.fullmatch(r"[a-zA-Z0-9/_-]+\.spec\.ts", selector):
-                    commands.append(("playwright", identifier, selector))
-                    build = True
-                else:
-                    raise ValueError(f"{identifier}: неизвестный селектор")
-    if build and not run(["npm", "run", "build"], "frontend-build", FRONTEND):
-        return False
+        for runner in mapping[identifier]:
+            commands.append((runner, identifier))
+    if any(runner == "playwright" for runner, _ in commands):
+        if not run(["npm", "run", "build"], "frontend-build", FRONTEND, env={**os.environ, "VITE_DEMO": "0"}):
+            return False
     results = []
-    for runner, identifier, selector in commands:
+    for runner, identifier in commands:
         if runner == "pytest":
             results.append(run(["uv", "run", "--locked", "pytest", "-q", "-m",
-                                identifier.lower().replace("-", "_"), selector], identifier, BACKEND))
+                                identifier.lower().replace("-", "_")], identifier, BACKEND))
         else:
-            results.append(browser((selector, "--grep", rf"@{identifier}(?:\s|$)")))
+            results.append(browser(("--grep", rf"@{identifier}(?:\s|$)")))
     return all(results)
 
 

@@ -1,0 +1,388 @@
+{
+  "BR-001": {
+    "pytest": 30
+  },
+  "BR-002": {
+    "playwright": 1,
+    "pytest": 2
+  },
+  "BR-003": {
+    "playwright": 1
+  },
+  "BR-004": {
+    "playwright": 1,
+    "pytest": 3
+  },
+  "BR-005": {
+    "playwright": 2,
+    "pytest": 4
+  },
+  "BR-006": {
+    "pytest": 1
+  },
+  "BR-007": {
+    "playwright": 1,
+    "pytest": 2
+  },
+  "BR-008": {
+    "pytest": 10
+  },
+  "BR-009": {
+    "pytest": 2
+  },
+  "BR-010": {
+    "pytest": 5
+  },
+  "BR-011": {
+    "pytest": 1
+  },
+  "BR-012": {
+    "pytest": 11
+  },
+  "BR-013": {
+    "pytest": 3
+  },
+  "BR-014": {
+    "pytest": 3
+  },
+  "BR-015": {
+    "pytest": 1
+  },
+  "BR-016": {
+    "pytest": 1
+  },
+  "BR-017": {
+    "pytest": 2
+  },
+  "BR-018": {
+    "pytest": 1
+  },
+  "BR-019": {
+    "pytest": 6
+  },
+  "BR-020": {
+    "pytest": 6
+  },
+  "BR-021": {
+    "playwright": 1,
+    "pytest": 4
+  },
+  "BR-022": {
+    "playwright": 1,
+    "pytest": 4
+  },
+  "BR-023": {
+    "pytest": 1
+  },
+  "BR-024": {
+    "pytest": 2
+  },
+  "BR-025": {
+    "pytest": 2
+  },
+  "BR-027": {
+    "pytest": 2
+  },
+  "BR-028": {
+    "playwright": 1,
+    "pytest": 6
+  },
+  "BR-029": {
+    "playwright": 1,
+    "pytest": 2
+  },
+  "BR-030": {
+    "pytest": 3
+  },
+  "BR-031": {
+    "pytest": 2
+  },
+  "BR-032": {
+    "pytest": 1
+  },
+  "BR-033": {
+    "pytest": 7
+  },
+  "BR-034": {
+    "pytest": 2
+  },
+  "BR-035": {
+    "pytest": 2
+  },
+  "BR-036": {
+    "pytest": 1
+  },
+  "BR-037": {
+    "pytest": 9
+  },
+  "BR-038": {
+    "playwright": 1,
+    "pytest": 10
+  },
+  "BR-039": {
+    "playwright": 1,
+    "pytest": 4
+  },
+  "BR-040": {
+    "pytest": 9
+  },
+  "BR-041": {
+    "pytest": 5
+  },
+  "BR-042": {
+    "pytest": 2
+  },
+  "BR-043": {
+    "pytest": 6
+  },
+  "BR-044": {
+    "pytest": 4
+  },
+  "BR-045": {
+    "playwright": 1,
+    "pytest": 3
+  },
+  "BR-046": {
+    "pytest": 1
+  },
+  "BR-047": {
+    "pytest": 1
+  },
+  "BR-048": {
+    "pytest": 3
+  },
+  "BR-052": {
+    "pytest": 2
+  },
+  "BR-053": {
+    "pytest": 2
+  },
+  "BR-054": {
+    "pytest": 2
+  },
+  "BR-055": {
+    "pytest": 2
+  },
+  "BR-056": {
+    "pytest": 1
+  },
+  "BR-057": {
+    "pytest": 1
+  },
+  "BR-061": {
+    "pytest": 3
+  },
+  "BR-062": {
+    "pytest": 1
+  },
+  "BR-063": {
+    "pytest": 1
+  },
+  "BR-064": {
+    "pytest": 4
+  },
+  "BR-065": {
+    "playwright": 1,
+    "pytest": 2
+  },
+  "BR-066": {
+    "playwright": 1,
+    "pytest": 3
+  },
+  "BR-067": {
+    "playwright": 1,
+    "pytest": 2
+  },
+  "BR-068": {
+    "playwright": 1,
+    "pytest": 1
+  },
+  "BR-069": {
+    "pytest": 1
+  },
+  "BR-070": {
+    "pytest": 1
+  },
+  "BR-075": {
+    "pytest": 3
+  },
+  "BR-076": {
+    "playwright": 1,
+    "pytest": 4
+  },
+  "BR-077": {
+    "pytest": 2
+  },
+  "BR-078": {
+    "pytest": 2
+  },
+  "BR-079": {
+    "pytest": 2
+  },
+  "BR-080": {
+    "pytest": 1
+  },
+  "BR-081": {
+    "pytest": 2
+  },
+  "BR-082": {
+    "pytest": 8
+  },
+  "BR-083": {
+    "pytest": 7
+  },
+  "BR-084": {
+    "pytest": 4
+  },
+  "BR-085": {
+    "pytest": 1
+  },
+  "BR-086": {
+    "pytest": 6
+  },
+  "BR-087": {
+    "pytest": 3
+  },
+  "BR-088": {
+    "pytest": 4
+  },
+  "BR-089": {
+    "pytest": 4
+  },
+  "BR-090": {
+    "pytest": 1
+  },
+  "BR-091": {
+    "pytest": 6
+  },
+  "BR-092": {
+    "pytest": 2
+  },
+  "BR-093": {
+    "pytest": 4
+  },
+  "BR-094": {
+    "pytest": 4
+  },
+  "BR-095": {
+    "pytest": 10
+  },
+  "BR-096": {
+    "pytest": 5
+  },
+  "BR-097": {
+    "pytest": 10
+  },
+  "BR-098": {
+    "playwright": 1,
+    "pytest": 6
+  },
+  "BR-099": {
+    "pytest": 3
+  },
+  "BR-100": {
+    "pytest": 3
+  },
+  "BR-101": {
+    "playwright": 1,
+    "pytest": 2
+  },
+  "BR-102": {
+    "playwright": 1,
+    "pytest": 5
+  },
+  "BR-103": {
+    "pytest": 1
+  },
+  "BR-104": {
+    "pytest": 1
+  },
+  "BR-107": {
+    "pytest": 1
+  },
+  "BR-108": {
+    "pytest": 1
+  },
+  "BR-109": {
+    "pytest": 6
+  },
+  "BR-110": {
+    "playwright": 1,
+    "pytest": 3
+  },
+  "BR-111": {
+    "pytest": 2
+  },
+  "BR-112": {
+    "pytest": 2
+  },
+  "BR-113": {
+    "pytest": 1
+  },
+  "BR-114": {
+    "pytest": 1
+  },
+  "BR-115": {
+    "pytest": 4
+  },
+  "BR-116": {
+    "playwright": 1,
+    "pytest": 4
+  },
+  "BR-117": {
+    "pytest": 1
+  },
+  "BR-118": {
+    "pytest": 1
+  },
+  "BR-119": {
+    "pytest": 1
+  },
+  "BR-120": {
+    "pytest": 2
+  },
+  "BR-121": {
+    "pytest": 2
+  },
+  "BR-122": {
+    "pytest": 2
+  },
+  "BR-123": {
+    "playwright": 1,
+    "pytest": 1
+  },
+  "BR-124": {
+    "pytest": 1
+  },
+  "BR-125": {
+    "pytest": 1
+  },
+  "BR-126": {
+    "playwright": 1,
+    "pytest": 1
+  },
+  "BR-127": {
+    "pytest": 1
+  },
+  "BR-128": {
+    "pytest": 1
+  },
+  "BR-129": {
+    "pytest": 1
+  },
+  "BR-130": {
+    "pytest": 1
+  },
+  "BR-131": {
+    "pytest": 1
+  },
+  "BR-132": {
+    "pytest": 1
+  },
+  "BR-133": {
+    "pytest": 1
+  },
+  "BR-134": {
+    "pytest": 1
+  }
+}

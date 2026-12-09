@@ -26,7 +26,8 @@ jobs:
           version: '0.12.7'
       - run: uvx --from pre-commit==4.7.0 pre-commit run --all-files
       - run: |
-          python3 -m py_compile scripts/check.py
+          python3 -m py_compile scripts/check.py scripts/rule_inventory.py
+          python3 -m unittest discover -s scripts
           sh deploy/scripts/check.sh
   integration:
     uses: tutor-flow-org/.github/.github/workflows/reusable-integration.yml@637a03b81580b468f57ae4fa3ac61beeaacf5164
