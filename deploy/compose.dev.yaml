@@ -4,7 +4,7 @@ services:
     image: ${TUTORFLOW_DEV_PROJECT:?Задайте проект DEV}-backend:dev
     build:
       context: ../../backend
-      dockerfile: ../ops/deploy/Dockerfile.backend
+      dockerfile: Dockerfile
     environment:
       IDENTITY_DATABASE_URL: postgresql+psycopg://tutorflow:${POSTGRES_PASSWORD:?Задайте пароль}@db:5432/tutorflow
     command: ["/app/.venv/bin/alembic", "upgrade", "head"]
@@ -15,7 +15,7 @@ services:
     image: ${TUTORFLOW_DEV_PROJECT:?Задайте проект DEV}-backend:dev
     build:
       context: ../../backend
-      dockerfile: ../ops/deploy/Dockerfile.backend
+      dockerfile: Dockerfile
     environment:
       IDENTITY_DATABASE_URL: postgresql+psycopg://tutorflow:${POSTGRES_PASSWORD:?Задайте пароль}@db:5432/tutorflow
       IDENTITY_SECRET: ${IDENTITY_SECRET:?Задайте ключ DEV}
@@ -38,7 +38,7 @@ services:
     image: ${TUTORFLOW_DEV_PROJECT:?Задайте проект DEV}-frontend:dev
     build:
       context: ../../frontend
-      dockerfile: ../ops/deploy/Dockerfile.frontend
+      dockerfile: Dockerfile
     environment:
       TUTORFLOW_API_ORIGIN: http://backend:8000
     ports:
