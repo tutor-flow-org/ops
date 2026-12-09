@@ -17,7 +17,7 @@ export default defineConfig({
   forbidOnly: true,
   testDir: ".",
   workers: 2,
-  testIgnore: ["cabinet-preview.spec.ts", "frontend/**"],
+  testIgnore: ["cabinet-preview.spec.ts", /\/tests\/e2e\/frontend\//],
   reporter: [["list"], ["html", { outputFolder: "playwright-report/real", open: "never" }]],
   outputDir: "test-results/real",
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
