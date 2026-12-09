@@ -1,3 +1,4 @@
+import { reveal } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 test("преподаватель сохраняет материал, готовит тест и назначает работу без аккаунта ученика @BR-101 @BR-102 @BR-110 @BR-116 @BR-123 @BR-126", async ({
@@ -48,6 +49,11 @@ test("преподаватель сохраняет материал, готов
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "condition.txt" }).click();
   expect((await download).suggestedFilename()).toBe("condition.txt");
+  await reveal(
+    page,
+    "Подробнее: тесты и выданные работы",
+    page.getByRole("link", { name: "Интерактивные тесты", exact: true }),
+  );
   await page.getByRole("link", { name: "Интерактивные тесты", exact: true }).click();
   await page.getByRole("button", { name: "Новый тест" }).click();
   const editor = page.getByRole("region", { name: "Редактор теста" });

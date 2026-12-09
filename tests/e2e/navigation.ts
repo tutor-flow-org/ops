@@ -1,0 +1,24 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+
+// Support the transition from standalone panels to the same panels inside a disclosure.
+export async function reveal(page: Page, title: string, target: Locator) {
+  const details = page.getByText(title, { exact: true });
+  await expect(details.or(target).filter({ visible: true }).first()).toBeVisible();
+  if (!(await target.isVisible())) {
+    await details.click();
+  }
+  await expect(target).toBeVisible();
+}
+
+export async function openProfile(page: Page) {
+  const direct = page.getByRole("link", { name: "Настроить профиль" });
+  const account = page.getByRole("button", { name: /^Аккаунт:/ });
+  await expect(direct.or(account).filter({ visible: true }).first()).toBeVisible();
+  if (await direct.isVisible()) {
+    await direct.click();
+  } else {
+    await account.click();
+    await page.getByRole("menuitem", { name: "Настройки профиля", exact: true }).click();
+  }
+  await expect(page.getByRole("button", { name: "Настроить профиль" })).toBeVisible();
+}
