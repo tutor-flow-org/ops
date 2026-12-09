@@ -69,6 +69,42 @@ def browser(args=()):
                "e2e", env=e2e_environment())
 
 
+def resolve_pytest_selector(selector):
+    """Явная совместимость путей тестов на время межрепозиторного перехода."""
+    path, separator, name = selector.partition("::")
+    if not separator or not name:
+        raise ValueError(f"Некорректный селектор: {selector}")
+    aliases = json.loads((ROOT / "tests/backend-test-paths.json").read_text())
+    inverse = {new: old for old, new in aliases.items()}
+    for candidate in (path, aliases.get(path), inverse.get(path)):
+        if candidate and (BACKEND / candidate).is_file():
+            return candidate + "::" + name
+    raise ValueError(f"Не найден тест: {selector}")
+
+
+def check_rule_map():
+    """Проверяет существование всех адресных pytest-селекторов."""
+    mapping = json.loads((ROOT / "tests/rule-map.json").read_text())["rules"]
+    selectors = {
+        resolve_pytest_selector(selector)
+        for runners in mapping.values()
+        for selector in runners.get("pytest", [])
+    }
+    result = subprocess.run(
+        ["uv", "run", "--locked", "pytest", "--collect-only", "-q"],
+        cwd=BACKEND, capture_output=True, text=True,
+    )
+    if result.returncode:
+        print(result.stdout[-2000:], result.stderr[-2000:], file=sys.stderr)
+        return False
+    collected = {line.split("[", 1)[0] for line in result.stdout.splitlines() if "::" in line}
+    missing = selectors - collected
+    if missing:
+        print("Отсутствуют тесты:", *sorted(missing), sep="\n", file=sys.stderr)
+    print(f"Карта BR: {len(selectors)} pytest-селекторов; отсутствуют {len(missing)}")
+    return not missing
+
+
 def rule(ids):
     sys.path.insert(0, str(DOCS / "scripts"))
     from specification import business_rule_ids
@@ -85,7 +121,7 @@ def rule(ids):
                 raise ValueError(f"{identifier}: пустая карта тестов")
             for selector in selectors:
                 if runner == "pytest" and re.fullmatch(r"tests/[^\s:]+\.py::.+", selector):
-                    commands.append(("pytest", identifier, selector))
+                    commands.append(("pytest", identifier, resolve_pytest_selector(selector)))
                 elif runner == "playwright" and re.fullmatch(r"[a-zA-Z0-9/_-]+\.spec\.ts", selector):
                     commands.append(("playwright", identifier, selector))
                     build = True
@@ -108,14 +144,18 @@ def main():
     modes = parser.add_subparsers(dest="mode", required=True)
     for name in ("all", "quick"):
         modes.add_parser(name)
+    modes.add_parser("rule-map")
     modes.add_parser("rule").add_argument("ids", nargs="+")
     args = parser.parse_args()
+    if args.mode == "rule-map":
+        return check_rule_map()
     if args.mode == "rule":
         return rule(args.ids)
     results = [run(["sh", "deploy/scripts/check.sh"], "compose-monitoring"), compose_check()]
     if args.mode == "quick":
         return all(results)
     results.append(run([sys.executable, "scripts/check.py", "--backend-root", str(BACKEND)], "docs", DOCS))
+    results.append(check_rule_map())
     if run(["npm", "run", "build"], "frontend-build", FRONTEND):
         results.append(browser())
     else:
