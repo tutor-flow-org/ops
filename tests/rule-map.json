@@ -3,42 +3,42 @@
   "rules": {
     "BR-001": {
       "pytest": [
-        "tests/test_identity.py::test_workspace_requires_a_session",
-        "tests/test_identity.py::test_registration_and_login_keep_the_same_account",
-        "tests/test_identity.py::test_challenge_is_single_use_and_cannot_assign_a_role",
-        "tests/test_identity.py::test_wrong_attempts_and_expired_codes_do_not_create_accounts",
-        "tests/test_identity.py::test_unknown_and_wrong_password_have_the_same_error_and_are_throttled",
-        "tests/test_identity_delivery.py::test_smtp_requires_a_trusted_certificate",
-        "tests/test_identity.py::test_registration_is_single_use_under_concurrency",
-        "tests/test_identity.py::test_failed_delivery_can_be_retried",
-        "tests/test_identity.py::test_cancelling_transaction_rolls_back_and_releases_connection",
-        "tests/test_identity_application.py::test_confirmation_checks_expiry_after_waiting_for_the_lock",
-        "tests/test_identity.py::test_delivery_metrics_distinguish_final_success_from_exhaustion",
-        "tests/test_identity.py::test_identity_storage_rejects_invalid_counters_and_contact_kinds",
-        "tests/test_identity.py::test_contact_variants_share_registration_and_login_account",
-        "tests/test_identity.py::test_login_upgrades_old_password_hash_parameters",
-        "tests/test_identity.py::test_registration_upsert_returns_the_stored_challenge_during_cooldown",
-        "tests/test_identity.py::test_existing_accounts_consume_confirmation_attempts_without_sending_a_code",
-        "tests/test_identity.py::test_password_spaces_and_unicode_are_preserved",
-        "tests/test_identity_application.py::test_login_rechecks_credentials_after_password_verification",
-        "tests/test_identity_application.py::test_registration_rejects_password_outside_policy_before_hashing",
-        "tests/test_identity_application.py::test_registration_normalizes_contact_before_rate_limits_and_storage",
-        "tests/test_identity_application.py::test_login_normalizes_contact_and_accepts_legacy_short_password",
-        "tests/test_identity_application.py::test_login_rejects_invalid_password_size_before_hashing",
-        "tests/test_identity_application.py::test_scenarios_reject_invalid_contact_before_hashing_or_storage",
-        "tests/test_identity_application.py::test_registration_rejects_malformed_codes_before_hashing_or_storage",
-        "tests/test_identity_security.py::test_security_separates_token_purposes_and_keys",
-        "tests/test_identity_security.py::test_new_sessions_have_independent_tokens_and_store_digests",
-        "tests/test_identity_security.py::test_cancelled_password_request_keeps_its_slot_until_worker_finishes",
-        "tests/test_identity_security.py::test_token_security_rejects_a_short_secret_without_disclosing_it",
-        "tests/test_students_api.py::test_code_expiring_after_account_insert_rolls_back_registration",
-        "tests/test_identity_invited.py::test_expiry_after_account_insert_rolls_back_teacher_and_session"
+        "tests/integration/identity/test_identity.py::test_workspace_requires_a_session",
+        "tests/integration/identity/test_identity.py::test_registration_and_login_keep_the_same_account",
+        "tests/integration/identity/test_identity.py::test_challenge_is_single_use_and_cannot_assign_a_role",
+        "tests/integration/identity/test_identity.py::test_wrong_attempts_and_expired_codes_do_not_create_accounts",
+        "tests/integration/identity/test_identity.py::test_unknown_and_wrong_password_have_the_same_error_and_are_throttled",
+        "tests/unit/identity/test_identity_delivery.py::test_smtp_requires_a_trusted_certificate",
+        "tests/integration/identity/test_identity.py::test_registration_is_single_use_under_concurrency",
+        "tests/integration/identity/test_identity.py::test_failed_delivery_can_be_retried",
+        "tests/integration/identity/test_identity.py::test_cancelling_transaction_rolls_back_and_releases_connection",
+        "tests/unit/identity/test_identity_application.py::test_confirmation_checks_expiry_after_waiting_for_the_lock",
+        "tests/integration/identity/test_identity.py::test_delivery_metrics_distinguish_final_success_from_exhaustion",
+        "tests/integration/identity/test_identity.py::test_identity_storage_rejects_invalid_counters_and_contact_kinds",
+        "tests/integration/identity/test_identity.py::test_contact_variants_share_registration_and_login_account",
+        "tests/integration/identity/test_identity.py::test_login_upgrades_old_password_hash_parameters",
+        "tests/integration/identity/test_identity.py::test_registration_upsert_returns_the_stored_challenge_during_cooldown",
+        "tests/integration/identity/test_identity.py::test_existing_accounts_consume_confirmation_attempts_without_sending_a_code",
+        "tests/integration/identity/test_identity.py::test_password_spaces_and_unicode_are_preserved",
+        "tests/unit/identity/test_identity_application.py::test_login_rechecks_credentials_after_password_verification",
+        "tests/unit/identity/test_identity_application.py::test_registration_rejects_password_outside_policy_before_hashing",
+        "tests/unit/identity/test_identity_application.py::test_registration_normalizes_contact_before_rate_limits_and_storage",
+        "tests/unit/identity/test_identity_application.py::test_login_normalizes_contact_and_accepts_legacy_short_password",
+        "tests/unit/identity/test_identity_application.py::test_login_rejects_invalid_password_size_before_hashing",
+        "tests/unit/identity/test_identity_application.py::test_scenarios_reject_invalid_contact_before_hashing_or_storage",
+        "tests/unit/identity/test_identity_application.py::test_registration_rejects_malformed_codes_before_hashing_or_storage",
+        "tests/unit/identity/test_identity_security.py::test_security_separates_token_purposes_and_keys",
+        "tests/unit/identity/test_identity_security.py::test_new_sessions_have_independent_tokens_and_store_digests",
+        "tests/unit/identity/test_identity_security.py::test_cancelled_password_request_keeps_its_slot_until_worker_finishes",
+        "tests/unit/identity/test_identity_security.py::test_token_security_rejects_a_short_secret_without_disclosing_it",
+        "tests/integration/students/test_students_api.py::test_code_expiring_after_account_insert_rolls_back_registration",
+        "tests/integration/identity/test_identity_invited.py::test_expiry_after_account_insert_rolls_back_teacher_and_session"
       ]
     },
     "BR-002": {
       "pytest": [
-        "tests/test_identity.py::test_profile_is_optional_owned_and_editable",
-        "tests/test_calendar_domain.py::test_system_timezone_is_rejected"
+        "tests/integration/identity/test_identity.py::test_profile_is_optional_owned_and_editable",
+        "tests/unit/scheduling/test_calendar_domain.py::test_system_timezone_is_rejected"
       ],
       "playwright": [
         "teacher-workspace.spec.ts",
@@ -53,9 +53,9 @@
     },
     "BR-004": {
       "pytest": [
-        "tests/test_identity.py::test_new_calendar_block_uses_the_profile_timezone",
-        "tests/test_calendar_domain.py::test_calendar_rejects_utc_overflow",
-        "tests/test_identity.py::test_calendar_crud_is_owned_paginated_and_idempotent"
+        "tests/integration/identity/test_identity.py::test_new_calendar_block_uses_the_profile_timezone",
+        "tests/unit/scheduling/test_calendar_domain.py::test_calendar_rejects_utc_overflow",
+        "tests/integration/identity/test_identity.py::test_calendar_crud_is_owned_paginated_and_idempotent"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -63,17 +63,17 @@
     },
     "BR-075": {
       "pytest": [
-        "tests/test_identity.py::test_registration_and_login_keep_the_same_account",
-        "tests/test_identity_application.py::test_registration_selects_role_and_consumes_locked_challenge",
-        "tests/test_identity.py::test_challenge_is_single_use_and_cannot_assign_a_role"
+        "tests/integration/identity/test_identity.py::test_registration_and_login_keep_the_same_account",
+        "tests/unit/identity/test_identity_application.py::test_registration_selects_role_and_consumes_locked_challenge",
+        "tests/integration/identity/test_identity.py::test_challenge_is_single_use_and_cannot_assign_a_role"
       ]
     },
     "BR-005": {
       "pytest": [
-        "tests/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact",
-        "tests/test_students_domain.py::test_card_requires_name_and_preserves_independent_ids",
-        "tests/test_students_domain.py::test_direct_card_construction_enforces_invariants",
-        "tests/test_students_domain.py::test_card_updates_normalize_values_and_reject_clearing_name"
+        "tests/integration/students/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact",
+        "tests/unit/students/test_students_domain.py::test_card_requires_name_and_preserves_independent_ids",
+        "tests/unit/students/test_students_domain.py::test_direct_card_construction_enforces_invariants",
+        "tests/unit/students/test_students_domain.py::test_card_updates_normalize_values_and_reject_clearing_name"
       ],
       "playwright": [
         "participant-booking.spec.ts",
@@ -82,24 +82,24 @@
     },
     "BR-006": {
       "pytest": [
-        "tests/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact"
+        "tests/integration/students/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact"
       ]
     },
     "BR-010": {
       "pytest": [
-        "tests/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact",
-        "tests/test_students_api.py::test_existing_student_joins_teachers_and_concurrent_cards_do_not_duplicate",
-        "tests/test_students_api.py::test_anonymous_students_request_does_not_initialize_identity",
-        "tests/test_students_storage.py::test_database_protects_price_card_owner_and_connection_uniqueness",
-        "tests/test_students_api.py::test_student_login_reuses_account_and_scoped_code_cannot_move_to_another_invitation"
+        "tests/integration/students/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact",
+        "tests/integration/students/test_students_api.py::test_existing_student_joins_teachers_and_concurrent_cards_do_not_duplicate",
+        "tests/integration/students/test_students_api.py::test_anonymous_students_request_does_not_initialize_identity",
+        "tests/integration/students/test_students_storage.py::test_database_protects_price_card_owner_and_connection_uniqueness",
+        "tests/integration/students/test_students_api.py::test_student_login_reuses_account_and_scoped_code_cannot_move_to_another_invitation"
       ]
     },
     "BR-076": {
       "pytest": [
-        "tests/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact",
-        "tests/test_students_domain.py::test_money_rejects_invalid_amount",
-        "tests/test_students_domain.py::test_money_preserves_exact_rubles_and_accepts_zero",
-        "tests/test_students_storage.py::test_database_protects_price_card_owner_and_connection_uniqueness"
+        "tests/integration/students/test_students_api.py::test_card_profile_crud_is_owned_and_money_is_exact",
+        "tests/unit/students/test_students_domain.py::test_money_rejects_invalid_amount",
+        "tests/unit/students/test_students_domain.py::test_money_preserves_exact_rubles_and_accepts_zero",
+        "tests/integration/students/test_students_storage.py::test_database_protects_price_card_owner_and_connection_uniqueness"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -107,8 +107,8 @@
     },
     "BR-007": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_students_api.py::test_invitation_flow_works_with_one_database_connection"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/students/test_students_api.py::test_invitation_flow_works_with_one_database_connection"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -116,188 +116,188 @@
     },
     "BR-008": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_students_api.py::test_one_invitation_registers_at_most_one_account_under_concurrency",
-        "tests/test_students_api.py::test_invitation_invalidated_during_hashing_creates_no_account",
-        "tests/test_students_api.py::test_student_challenge_cannot_create_teacher_or_allow_self_connection",
-        "tests/test_students_api.py::test_disconnect_then_new_account_uses_same_card_and_old_account_remains",
-        "tests/test_students_api.py::test_failure_at_final_invitation_claim_rolls_back_account_and_session",
-        "tests/test_students_api.py::test_code_expiring_after_account_insert_rolls_back_registration",
-        "tests/test_students_storage.py::test_upgrade_keeps_existing_teacher_confirmation_scope",
-        "tests/test_students_api.py::test_student_login_reuses_account_and_scoped_code_cannot_move_to_another_invitation",
-        "tests/test_identity_invited.py::test_confirmation_is_bound_to_role_and_specific_invitation"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/students/test_students_api.py::test_one_invitation_registers_at_most_one_account_under_concurrency",
+        "tests/integration/students/test_students_api.py::test_invitation_invalidated_during_hashing_creates_no_account",
+        "tests/integration/students/test_students_api.py::test_student_challenge_cannot_create_teacher_or_allow_self_connection",
+        "tests/integration/students/test_students_api.py::test_disconnect_then_new_account_uses_same_card_and_old_account_remains",
+        "tests/integration/students/test_students_api.py::test_failure_at_final_invitation_claim_rolls_back_account_and_session",
+        "tests/integration/students/test_students_api.py::test_code_expiring_after_account_insert_rolls_back_registration",
+        "tests/integration/students/test_students_storage.py::test_upgrade_keeps_existing_teacher_confirmation_scope",
+        "tests/integration/students/test_students_api.py::test_student_login_reuses_account_and_scoped_code_cannot_move_to_another_invitation",
+        "tests/integration/identity/test_identity_invited.py::test_confirmation_is_bound_to_role_and_specific_invitation"
       ]
     },
     "BR-009": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_students_api.py::test_existing_student_joins_teachers_and_concurrent_cards_do_not_duplicate"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/students/test_students_api.py::test_existing_student_joins_teachers_and_concurrent_cards_do_not_duplicate"
       ]
     },
     "BR-011": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts"
       ]
     },
     "BR-077": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_students_api.py::test_disconnect_then_new_account_uses_same_card_and_old_account_remains"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/students/test_students_api.py::test_disconnect_then_new_account_uses_same_card_and_old_account_remains"
       ]
     },
     "BR-078": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_students_api.py::test_reissue_archive_restore_and_csrf_keep_revoked_tokens_invalid"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/students/test_students_api.py::test_reissue_archive_restore_and_csrf_keep_revoked_tokens_invalid"
       ]
     },
     "BR-079": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_identity_invited.py::test_public_profile_queries_do_not_load_credentials"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/identity/test_identity_invited.py::test_public_profile_queries_do_not_load_credentials"
       ]
     },
     "BR-080": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts"
       ]
     },
     "BR-081": {
       "pytest": [
-        "tests/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
-        "tests/test_students_api.py::test_one_invitation_registers_at_most_one_account_under_concurrency"
+        "tests/integration/students/test_students_api.py::test_student_registration_profile_archive_and_delete_keep_accounts",
+        "tests/integration/students/test_students_api.py::test_one_invitation_registers_at_most_one_account_under_concurrency"
       ]
     },
     "BR-012": {
       "pytest": [
-        "tests/test_students_api.py::test_one_invitation_registers_at_most_one_account_under_concurrency",
-        "tests/test_students_api.py::test_invitation_invalidated_during_hashing_creates_no_account",
-        "tests/test_students_api.py::test_existing_student_joins_teachers_and_concurrent_cards_do_not_duplicate",
-        "tests/test_students_api.py::test_student_challenge_cannot_create_teacher_or_allow_self_connection",
-        "tests/test_students_api.py::test_reissue_archive_restore_and_csrf_keep_revoked_tokens_invalid",
-        "tests/test_students_api.py::test_failure_at_final_invitation_claim_rolls_back_account_and_session",
-        "tests/test_students_domain.py::test_invitation_rechecks_expiry_and_consumption",
-        "tests/test_students_domain.py::test_tokens_are_random_scoped_and_settings_are_validated",
-        "tests/test_students_api.py::test_student_login_reuses_account_and_scoped_code_cannot_move_to_another_invitation",
-        "tests/test_students_api.py::test_invitation_rate_limit_and_validation_do_not_disclose_tokens",
-        "tests/test_students_domain.py::test_invitation_belongs_to_one_active_card"
+        "tests/integration/students/test_students_api.py::test_one_invitation_registers_at_most_one_account_under_concurrency",
+        "tests/integration/students/test_students_api.py::test_invitation_invalidated_during_hashing_creates_no_account",
+        "tests/integration/students/test_students_api.py::test_existing_student_joins_teachers_and_concurrent_cards_do_not_duplicate",
+        "tests/integration/students/test_students_api.py::test_student_challenge_cannot_create_teacher_or_allow_self_connection",
+        "tests/integration/students/test_students_api.py::test_reissue_archive_restore_and_csrf_keep_revoked_tokens_invalid",
+        "tests/integration/students/test_students_api.py::test_failure_at_final_invitation_claim_rolls_back_account_and_session",
+        "tests/unit/students/test_students_domain.py::test_invitation_rechecks_expiry_and_consumption",
+        "tests/unit/students/test_students_domain.py::test_tokens_are_random_scoped_and_settings_are_validated",
+        "tests/integration/students/test_students_api.py::test_student_login_reuses_account_and_scoped_code_cannot_move_to_another_invitation",
+        "tests/integration/students/test_students_api.py::test_invitation_rate_limit_and_validation_do_not_disclose_tokens",
+        "tests/unit/students/test_students_domain.py::test_invitation_belongs_to_one_active_card"
       ]
     },
     "BR-082": {
       "pytest": [
-        "tests/test_adult_access_storage.py::test_database_rejects_third_slot_duplicate_account_and_wrong_card_owner",
-        "tests/test_adult_access_domain.py::test_active_invitations_reserve_available_capacity",
-        "tests/test_adult_access_domain.py::test_capacity_cannot_exceed_storage_guarantee",
-        "tests/test_adult_access_api.py::test_independent_invites_reissue_revoke_and_capacity",
-        "tests/test_adult_access_api.py::test_concurrent_invitation_generation_cannot_create_unbounded_rows",
-        "tests/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children",
-        "tests/test_adult_access_api.py::test_race_for_last_slot_rolls_back_losing_registration",
-        "tests/test_adult_access_api.py::test_configured_lower_limit_and_single_connection_pool"
+        "tests/integration/students/test_adult_access_storage.py::test_database_rejects_third_slot_duplicate_account_and_wrong_card_owner",
+        "tests/unit/students/test_adult_access_domain.py::test_active_invitations_reserve_available_capacity",
+        "tests/unit/students/test_adult_access_domain.py::test_capacity_cannot_exceed_storage_guarantee",
+        "tests/integration/students/test_adult_access_api.py::test_independent_invites_reissue_revoke_and_capacity",
+        "tests/integration/students/test_adult_access_api.py::test_concurrent_invitation_generation_cannot_create_unbounded_rows",
+        "tests/integration/students/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children",
+        "tests/integration/students/test_adult_access_api.py::test_race_for_last_slot_rolls_back_losing_registration",
+        "tests/integration/students/test_adult_access_api.py::test_configured_lower_limit_and_single_connection_pool"
       ]
     },
     "BR-083": {
       "pytest": [
-        "tests/test_adult_access_storage.py::test_database_rejects_third_slot_duplicate_account_and_wrong_card_owner",
-        "tests/test_adult_access_domain.py::test_active_invitations_reserve_available_capacity",
-        "tests/test_adult_access_api.py::test_independent_invites_reissue_revoke_and_capacity",
-        "tests/test_adult_access_api.py::test_concurrent_invitation_generation_cannot_create_unbounded_rows",
-        "tests/test_adult_access_api.py::test_invalidation_during_hashing_creates_no_adult",
-        "tests/test_adult_access_api.py::test_expired_invitations_release_places_without_accumulating_rows",
-        "tests/test_adult_access_api.py::test_invitation_mutations_are_scoped_to_owner_and_card"
+        "tests/integration/students/test_adult_access_storage.py::test_database_rejects_third_slot_duplicate_account_and_wrong_card_owner",
+        "tests/unit/students/test_adult_access_domain.py::test_active_invitations_reserve_available_capacity",
+        "tests/integration/students/test_adult_access_api.py::test_independent_invites_reissue_revoke_and_capacity",
+        "tests/integration/students/test_adult_access_api.py::test_concurrent_invitation_generation_cannot_create_unbounded_rows",
+        "tests/integration/students/test_adult_access_api.py::test_invalidation_during_hashing_creates_no_adult",
+        "tests/integration/students/test_adult_access_api.py::test_expired_invitations_release_places_without_accumulating_rows",
+        "tests/integration/students/test_adult_access_api.py::test_invitation_mutations_are_scoped_to_owner_and_card"
       ]
     },
     "BR-084": {
       "pytest": [
-        "tests/test_adult_access_storage.py::test_upgrade_preserves_teacher_and_student_confirmations",
-        "tests/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
-        "tests/test_adult_access_api.py::test_invitation_roles_and_codes_cannot_be_swapped",
-        "tests/test_account_roles_api.py::test_one_identity_has_independent_teacher_student_and_adult_contexts"
+        "tests/integration/students/test_adult_access_storage.py::test_upgrade_preserves_teacher_and_student_confirmations",
+        "tests/integration/students/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
+        "tests/integration/students/test_adult_access_api.py::test_invitation_roles_and_codes_cannot_be_swapped",
+        "tests/integration/identity/test_account_roles_api.py::test_one_identity_has_independent_teacher_student_and_adult_contexts"
       ]
     },
     "BR-013": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
-        "tests/test_adult_access_api.py::test_concurrent_invitation_generation_cannot_create_unbounded_rows",
-        "tests/test_adult_access_api.py::test_invitation_mutations_are_scoped_to_owner_and_card"
+        "tests/integration/students/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
+        "tests/integration/students/test_adult_access_api.py::test_concurrent_invitation_generation_cannot_create_unbounded_rows",
+        "tests/integration/students/test_adult_access_api.py::test_invitation_mutations_are_scoped_to_owner_and_card"
       ]
     },
     "BR-014": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
-        "tests/test_adult_access_api.py::test_invitation_roles_and_codes_cannot_be_swapped",
-        "tests/test_adult_access_api.py::test_invitation_mutations_are_scoped_to_owner_and_card"
+        "tests/integration/students/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
+        "tests/integration/students/test_adult_access_api.py::test_invitation_roles_and_codes_cannot_be_swapped",
+        "tests/integration/students/test_adult_access_api.py::test_invitation_mutations_are_scoped_to_owner_and_card"
       ]
     },
     "BR-017": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
-        "tests/test_adult_access_api.py::test_invitation_roles_and_codes_cannot_be_swapped"
+        "tests/integration/students/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
+        "tests/integration/students/test_adult_access_api.py::test_invitation_roles_and_codes_cannot_be_swapped"
       ]
     },
     "BR-018": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile"
+        "tests/integration/students/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile"
       ]
     },
     "BR-086": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
-        "tests/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children",
-        "tests/test_adult_access_api.py::test_race_for_last_slot_rolls_back_losing_registration",
-        "tests/test_adult_access_api.py::test_invalidation_during_hashing_creates_no_adult",
-        "tests/test_adult_access_api.py::test_final_claim_failure_rolls_back_account_and_session",
-        "tests/test_adult_access_api.py::test_configured_lower_limit_and_single_connection_pool"
+        "tests/integration/students/test_adult_access_api.py::test_adult_registers_views_price_and_updates_only_own_profile",
+        "tests/integration/students/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children",
+        "tests/integration/students/test_adult_access_api.py::test_race_for_last_slot_rolls_back_losing_registration",
+        "tests/integration/students/test_adult_access_api.py::test_invalidation_during_hashing_creates_no_adult",
+        "tests/integration/students/test_adult_access_api.py::test_final_claim_failure_rolls_back_account_and_session",
+        "tests/integration/students/test_adult_access_api.py::test_configured_lower_limit_and_single_connection_pool"
       ]
     },
     "BR-015": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children"
+        "tests/integration/students/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children"
       ]
     },
     "BR-016": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children"
+        "tests/integration/students/test_adult_access_api.py::test_two_adults_join_concurrently_and_existing_adult_has_multiple_children"
       ]
     },
     "BR-085": {
       "pytest": [
-        "tests/test_adult_access_api.py::test_disconnect_archive_and_delete_preserve_independent_accounts_and_child"
+        "tests/integration/students/test_adult_access_api.py::test_disconnect_archive_and_delete_preserve_independent_accounts_and_child"
       ]
     },
     "BR-087": {
       "pytest": [
-        "tests/test_account_roles_api.py::test_one_identity_has_independent_teacher_student_and_adult_contexts",
-        "tests/test_account_roles_api.py::test_teacher_activation_is_explicit_csrf_protected_and_idempotent",
-        "tests/test_account_roles_api.py::test_forged_context_and_repeat_registration_cannot_grant_role"
+        "tests/integration/identity/test_account_roles_api.py::test_one_identity_has_independent_teacher_student_and_adult_contexts",
+        "tests/integration/identity/test_account_roles_api.py::test_teacher_activation_is_explicit_csrf_protected_and_idempotent",
+        "tests/integration/identity/test_account_roles_api.py::test_forged_context_and_repeat_registration_cannot_grant_role"
       ]
     },
     "BR-088": {
       "pytest": [
-        "tests/test_account_roles_api.py::test_teacher_can_parent_own_child_but_cannot_be_own_student",
-        "tests/test_account_roles_api.py::test_student_and_parent_of_same_card_are_exclusive_in_both_orders",
-        "tests/test_account_roles_api.py::test_racing_student_and_parent_acceptance_creates_only_one_relation",
-        "tests/test_account_roles_storage.py::test_database_rejects_self_student_and_two_participation_types"
+        "tests/integration/identity/test_account_roles_api.py::test_teacher_can_parent_own_child_but_cannot_be_own_student",
+        "tests/integration/identity/test_account_roles_api.py::test_student_and_parent_of_same_card_are_exclusive_in_both_orders",
+        "tests/integration/identity/test_account_roles_api.py::test_racing_student_and_parent_acceptance_creates_only_one_relation",
+        "tests/integration/identity/test_account_roles_storage.py::test_database_rejects_self_student_and_two_participation_types"
       ]
     },
     "BR-089": {
       "pytest": [
-        "tests/test_account_roles_api.py::test_one_identity_has_independent_teacher_student_and_adult_contexts",
-        "tests/test_account_roles_api.py::test_teacher_activation_is_explicit_csrf_protected_and_idempotent",
-        "tests/test_account_roles_api.py::test_final_invitation_failure_rolls_back_new_role_and_preserves_account",
-        "tests/test_account_roles_api.py::test_forged_context_and_repeat_registration_cannot_grant_role"
+        "tests/integration/identity/test_account_roles_api.py::test_one_identity_has_independent_teacher_student_and_adult_contexts",
+        "tests/integration/identity/test_account_roles_api.py::test_teacher_activation_is_explicit_csrf_protected_and_idempotent",
+        "tests/integration/identity/test_account_roles_api.py::test_final_invitation_failure_rolls_back_new_role_and_preserves_account",
+        "tests/integration/identity/test_account_roles_api.py::test_forged_context_and_repeat_registration_cannot_grant_role"
       ]
     },
     "BR-090": {
       "pytest": [
-        "tests/test_account_roles_storage.py::test_upgrade_preserves_accounts_profiles_sessions_and_both_connection_types"
+        "tests/integration/identity/test_account_roles_storage.py::test_upgrade_preserves_accounts_profiles_sessions_and_both_connection_types"
       ]
     },
     "BR-021": {
       "pytest": [
-        "tests/test_groups_domain.py::test_empty_group_has_own_identity_and_normalized_name",
-        "tests/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total",
-        "tests/test_groups_api.py::test_group_mutations_validate_csrf_money_and_page_bounds",
-        "tests/test_groups_storage.py::test_upgrade_preserves_existing_cards_and_orm_matches_schema"
+        "tests/unit/groups/test_groups_domain.py::test_empty_group_has_own_identity_and_normalized_name",
+        "tests/integration/groups/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total",
+        "tests/integration/groups/test_groups_api.py::test_group_mutations_validate_csrf_money_and_page_bounds",
+        "tests/integration/groups/test_groups_storage.py::test_upgrade_preserves_existing_cards_and_orm_matches_schema"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -305,37 +305,37 @@
     },
     "BR-027": {
       "pytest": [
-        "tests/test_groups_domain.py::test_archived_group_rejects_changes_until_restored",
-        "tests/test_groups_api.py::test_group_archive_preserves_members_but_card_archive_requires_manual_rejoin"
+        "tests/unit/groups/test_groups_domain.py::test_archived_group_rejects_changes_until_restored",
+        "tests/integration/groups/test_groups_api.py::test_group_archive_preserves_members_but_card_archive_requires_manual_rejoin"
       ]
     },
     "BR-091": {
       "pytest": [
-        "tests/test_groups_domain.py::test_price_rejects_invalid_amounts",
-        "tests/test_groups_domain.py::test_personal_price_is_exact_and_independent_of_another_member",
-        "tests/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total",
-        "tests/test_groups_api.py::test_concurrent_duplicate_join_and_large_total_are_exact",
-        "tests/test_groups_api.py::test_group_mutations_validate_csrf_money_and_page_bounds",
-        "tests/test_groups_storage.py::test_database_rejects_cross_owner_duplicate_and_invalid_memberships"
+        "tests/unit/groups/test_groups_domain.py::test_price_rejects_invalid_amounts",
+        "tests/unit/groups/test_groups_domain.py::test_personal_price_is_exact_and_independent_of_another_member",
+        "tests/integration/groups/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total",
+        "tests/integration/groups/test_groups_api.py::test_concurrent_duplicate_join_and_large_total_are_exact",
+        "tests/integration/groups/test_groups_api.py::test_group_mutations_validate_csrf_money_and_page_bounds",
+        "tests/integration/groups/test_groups_storage.py::test_database_rejects_cross_owner_duplicate_and_invalid_memberships"
       ]
     },
     "BR-024": {
       "pytest": [
-        "tests/test_groups_domain.py::test_personal_price_is_exact_and_independent_of_another_member",
-        "tests/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total"
+        "tests/unit/groups/test_groups_domain.py::test_personal_price_is_exact_and_independent_of_another_member",
+        "tests/integration/groups/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total"
       ]
     },
     "BR-023": {
       "pytest": [
-        "tests/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total"
+        "tests/integration/groups/test_groups_api.py::test_group_is_independent_with_personal_prices_and_computed_total"
       ]
     },
     "BR-022": {
       "pytest": [
-        "tests/test_groups_api.py::test_card_can_join_multiple_groups_but_foreign_card_and_duplicates_are_rejected",
-        "tests/test_groups_api.py::test_concurrent_join_and_card_archive_leave_no_current_membership",
-        "tests/test_groups_api.py::test_concurrent_duplicate_join_and_large_total_are_exact",
-        "tests/test_groups_storage.py::test_database_rejects_cross_owner_duplicate_and_invalid_memberships"
+        "tests/integration/groups/test_groups_api.py::test_card_can_join_multiple_groups_but_foreign_card_and_duplicates_are_rejected",
+        "tests/integration/groups/test_groups_api.py::test_concurrent_join_and_card_archive_leave_no_current_membership",
+        "tests/integration/groups/test_groups_api.py::test_concurrent_duplicate_join_and_large_total_are_exact",
+        "tests/integration/groups/test_groups_storage.py::test_database_rejects_cross_owner_duplicate_and_invalid_memberships"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -343,37 +343,37 @@
     },
     "BR-093": {
       "pytest": [
-        "tests/test_groups_api.py::test_group_archive_preserves_members_but_card_archive_requires_manual_rejoin",
-        "tests/test_groups_api.py::test_concurrent_join_and_card_archive_leave_no_current_membership",
-        "tests/test_groups_api.py::test_membership_cleanup_failure_rolls_back_card_archive",
-        "tests/test_groups_storage.py::test_upgrade_preserves_existing_cards_and_orm_matches_schema"
+        "tests/integration/groups/test_groups_api.py::test_group_archive_preserves_members_but_card_archive_requires_manual_rejoin",
+        "tests/integration/groups/test_groups_api.py::test_concurrent_join_and_card_archive_leave_no_current_membership",
+        "tests/integration/groups/test_groups_api.py::test_membership_cleanup_failure_rolls_back_card_archive",
+        "tests/integration/groups/test_groups_storage.py::test_upgrade_preserves_existing_cards_and_orm_matches_schema"
       ]
     },
     "BR-092": {
       "pytest": [
-        "tests/test_groups_api.py::test_student_reads_only_own_participation_without_roster_or_private_prices",
-        "tests/test_groups_api.py::test_adult_reads_only_linked_child_group_and_loses_access_after_disconnect"
+        "tests/integration/groups/test_groups_api.py::test_student_reads_only_own_participation_without_roster_or_private_prices",
+        "tests/integration/groups/test_groups_api.py::test_adult_reads_only_linked_child_group_and_loses_access_after_disconnect"
       ]
     },
     "BR-033": {
       "pytest": [
-        "tests/test_card_responsibilities.py::test_first_adult_remains_responsible_when_student_joins_and_teacher_can_reassign",
-        "tests/test_card_responsibilities.py::test_responsible_disconnect_does_not_transfer_permission_to_another_observer",
-        "tests/test_card_responsibilities.py::test_responsibility_assignment_requires_owner_csrf_and_live_connection",
-        "tests/test_card_responsibilities.py::test_concurrent_first_student_and_adult_connections_assign_only_one_responsible",
-        "tests/test_responsibilities_storage.py::test_migration_assigns_only_unambiguous_existing_connection_and_fk_revokes_it",
-        "tests/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
-        "tests/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect"
+        "tests/integration/students/test_card_responsibilities.py::test_first_adult_remains_responsible_when_student_joins_and_teacher_can_reassign",
+        "tests/integration/students/test_card_responsibilities.py::test_responsible_disconnect_does_not_transfer_permission_to_another_observer",
+        "tests/integration/students/test_card_responsibilities.py::test_responsibility_assignment_requires_owner_csrf_and_live_connection",
+        "tests/integration/students/test_card_responsibilities.py::test_concurrent_first_student_and_adult_connections_assign_only_one_responsible",
+        "tests/integration/students/test_responsibilities_storage.py::test_migration_assigns_only_unambiguous_existing_connection_and_fk_revokes_it",
+        "tests/integration/scheduling/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
+        "tests/integration/scheduling/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect"
       ]
     },
     "BR-098": {
       "pytest": [
-        "tests/test_card_responsibilities.py::test_first_adult_remains_responsible_when_student_joins_and_teacher_can_reassign",
-        "tests/test_card_responsibilities.py::test_responsible_disconnect_does_not_transfer_permission_to_another_observer",
-        "tests/test_card_responsibilities.py::test_responsibility_assignment_requires_owner_csrf_and_live_connection",
-        "tests/test_card_responsibilities.py::test_concurrent_first_student_and_adult_connections_assign_only_one_responsible",
-        "tests/test_responsibilities_storage.py::test_migration_assigns_only_unambiguous_existing_connection_and_fk_revokes_it",
-        "tests/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect"
+        "tests/integration/students/test_card_responsibilities.py::test_first_adult_remains_responsible_when_student_joins_and_teacher_can_reassign",
+        "tests/integration/students/test_card_responsibilities.py::test_responsible_disconnect_does_not_transfer_permission_to_another_observer",
+        "tests/integration/students/test_card_responsibilities.py::test_responsibility_assignment_requires_owner_csrf_and_live_connection",
+        "tests/integration/students/test_card_responsibilities.py::test_concurrent_first_student_and_adult_connections_assign_only_one_responsible",
+        "tests/integration/students/test_responsibilities_storage.py::test_migration_assigns_only_unambiguous_existing_connection_and_fk_revokes_it",
+        "tests/integration/scheduling/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -381,12 +381,12 @@
     },
     "BR-028": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
-        "tests/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
-        "tests/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable",
-        "tests/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
-        "tests/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable",
+        "tests/unit/scheduling/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -394,8 +394,8 @@
     },
     "BR-029": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/unit/scheduling/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -403,122 +403,122 @@
     },
     "BR-030": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_api.py::test_minimal_creation_requires_resolvable_price_and_validates_input",
-        "tests/test_lessons_api.py::test_selected_profile_price_is_snapshot_and_explicit_price_takes_precedence"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_minimal_creation_requires_resolvable_price_and_validates_input",
+        "tests/integration/scheduling/test_lessons_api.py::test_selected_profile_price_is_snapshot_and_explicit_price_takes_precedence"
       ]
     },
     "BR-031": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced"
       ]
     },
     "BR-094": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
-        "tests/test_lessons_api.py::test_minimal_creation_requires_resolvable_price_and_validates_input",
-        "tests/test_lessons_api.py::test_selected_profile_price_is_snapshot_and_explicit_price_takes_precedence"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
+        "tests/integration/scheduling/test_lessons_api.py::test_minimal_creation_requires_resolvable_price_and_validates_input",
+        "tests/integration/scheduling/test_lessons_api.py::test_selected_profile_price_is_snapshot_and_explicit_price_takes_precedence"
       ]
     },
     "BR-095": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
-        "tests/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
-        "tests/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable",
-        "tests/test_lessons_api.py::test_group_change_during_snapshot_returns_conflict_without_consuming_request",
-        "tests/test_lessons_domain.py::test_individual_lesson_cannot_be_empty_but_group_can_be_planned_before_enrollment",
-        "tests/test_lessons_api.py::test_selected_profile_price_is_snapshot_and_explicit_price_takes_precedence",
-        "tests/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
-        "tests/test_lessons_storage.py::test_lesson_migration_preserves_cards_blocks_and_existing_connection_schema",
-        "tests/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_change_during_snapshot_returns_conflict_without_consuming_request",
+        "tests/unit/scheduling/test_lessons_domain.py::test_individual_lesson_cannot_be_empty_but_group_can_be_planned_before_enrollment",
+        "tests/integration/scheduling/test_lessons_api.py::test_selected_profile_price_is_snapshot_and_explicit_price_takes_precedence",
+        "tests/unit/scheduling/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
+        "tests/integration/scheduling/test_lessons_storage.py::test_lesson_migration_preserves_cards_blocks_and_existing_connection_schema",
+        "tests/integration/scheduling/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
       ]
     },
     "BR-097": {
       "pytest": [
-        "tests/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
-        "tests/test_lessons_api.py::test_concurrent_edits_and_logical_deletion_keep_ordered_history",
-        "tests/test_lessons_api.py::test_creation_audit_failure_rolls_back_every_row_and_request_claim",
-        "tests/test_lessons_api.py::test_concurrent_repeated_creation_returns_one_lesson_and_one_revision",
-        "tests/test_lessons_api.py::test_concurrent_overlaps_are_saved_but_second_writer_sees_warning",
-        "tests/test_lessons_api.py::test_group_change_during_snapshot_returns_conflict_without_consuming_request",
-        "tests/test_lessons_domain.py::test_started_lesson_and_stale_version_cannot_be_rewritten",
-        "tests/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
-        "tests/test_lessons_storage.py::test_lesson_migration_preserves_cards_blocks_and_existing_connection_schema",
-        "tests/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
+        "tests/integration/scheduling/test_lessons_api.py::test_defaults_snapshot_replay_and_deleted_source_do_not_rewrite_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_concurrent_edits_and_logical_deletion_keep_ordered_history",
+        "tests/integration/scheduling/test_lessons_api.py::test_creation_audit_failure_rolls_back_every_row_and_request_claim",
+        "tests/integration/scheduling/test_lessons_api.py::test_concurrent_repeated_creation_returns_one_lesson_and_one_revision",
+        "tests/integration/scheduling/test_lessons_api.py::test_concurrent_overlaps_are_saved_but_second_writer_sees_warning",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_change_during_snapshot_returns_conflict_without_consuming_request",
+        "tests/unit/scheduling/test_lessons_domain.py::test_started_lesson_and_stale_version_cannot_be_rewritten",
+        "tests/unit/scheduling/test_lessons_application.py::test_create_replay_edit_and_audit_are_one_consistent_lesson",
+        "tests/integration/scheduling/test_lessons_storage.py::test_lesson_migration_preserves_cards_blocks_and_existing_connection_schema",
+        "tests/integration/scheduling/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
       ]
     },
     "BR-032": {
       "pytest": [
-        "tests/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced"
+        "tests/integration/scheduling/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced"
       ]
     },
     "BR-096": {
       "pytest": [
-        "tests/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
-        "tests/test_lessons_api.py::test_confirmation_expiry_and_configured_limits_are_enforced",
-        "tests/test_lessons_domain.py::test_reply_changes_only_own_participation_without_cancelling_the_lesson",
-        "tests/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect",
-        "tests/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
+        "tests/integration/scheduling/test_lessons_api.py::test_independent_group_replies_and_current_responsible_are_enforced",
+        "tests/integration/scheduling/test_lessons_api.py::test_confirmation_expiry_and_configured_limits_are_enforced",
+        "tests/unit/scheduling/test_lessons_domain.py::test_reply_changes_only_own_participation_without_cancelling_the_lesson",
+        "tests/integration/scheduling/test_lessons_api.py::test_observer_cannot_become_responsible_implicitly_after_disconnect",
+        "tests/integration/scheduling/test_lessons_api.py::test_every_lesson_operation_checks_owner_role_and_csrf"
       ]
     },
     "BR-025": {
       "pytest": [
-        "tests/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
-        "tests/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable"
+        "tests/integration/scheduling/test_lessons_api.py::test_group_and_personal_price_sources_are_snapshots_including_empty_group",
+        "tests/integration/scheduling/test_lessons_api.py::test_group_calendar_filters_context_and_cursor_pagination_is_stable"
       ]
     },
     "BR-034": {
       "pytest": [
-        "tests/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private",
-        "tests/test_lessons_api.py::test_concurrent_overlaps_are_saved_but_second_writer_sees_warning"
+        "tests/integration/scheduling/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private",
+        "tests/integration/scheduling/test_lessons_api.py::test_concurrent_overlaps_are_saved_but_second_writer_sees_warning"
       ]
     },
     "BR-035": {
       "pytest": [
-        "tests/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private",
-        "tests/test_lessons_api.py::test_shared_student_does_not_reveal_another_teacher_busy_time"
+        "tests/integration/scheduling/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private",
+        "tests/integration/scheduling/test_lessons_api.py::test_shared_student_does_not_reveal_another_teacher_busy_time"
       ]
     },
     "BR-036": {
       "pytest": [
-        "tests/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private"
+        "tests/integration/scheduling/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private"
       ]
     },
     "BR-099": {
       "pytest": [
-        "tests/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private",
-        "tests/test_lessons_api.py::test_confirmation_expiry_and_configured_limits_are_enforced",
-        "tests/test_lessons_api.py::test_shared_student_does_not_reveal_another_teacher_busy_time"
+        "tests/integration/scheduling/test_lessons_api.py::test_conflicts_are_warnings_adjacent_events_are_allowed_and_foreign_events_are_private",
+        "tests/integration/scheduling/test_lessons_api.py::test_confirmation_expiry_and_configured_limits_are_enforced",
+        "tests/integration/scheduling/test_lessons_api.py::test_shared_student_does_not_reveal_another_teacher_busy_time"
       ]
     },
     "BR-037": {
       "pytest": [
-        "tests/test_recurrence_domain.py::test_monthly_rule_skips_missing_day_without_consuming_count",
-        "tests/test_recurrence_domain.py::test_weekly_slots_keep_local_time_and_individual_duration",
-        "tests/test_recurrence_domain.py::test_dst_requires_resolution_and_never_silently_shifts_time",
-        "tests/test_series_api.py::test_series_materializes_stable_instances_and_replays_one_request",
-        "tests/test_series_api.py::test_existing_lesson_becomes_first_instance_without_duplicate",
-        "tests/test_series_api.py::test_unbounded_series_prepares_later_range_without_ending_at_horizon",
-        "tests/test_series_api.py::test_series_operations_enforce_owner_csrf_and_source_version",
-        "tests/test_recurrence_domain.py::test_unresolved_time_outside_requested_hours_does_not_block_calendar",
-        "tests/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
+        "tests/unit/scheduling/test_recurrence_domain.py::test_monthly_rule_skips_missing_day_without_consuming_count",
+        "tests/unit/scheduling/test_recurrence_domain.py::test_weekly_slots_keep_local_time_and_individual_duration",
+        "tests/unit/scheduling/test_recurrence_domain.py::test_dst_requires_resolution_and_never_silently_shifts_time",
+        "tests/integration/scheduling/test_series_api.py::test_series_materializes_stable_instances_and_replays_one_request",
+        "tests/integration/scheduling/test_series_api.py::test_existing_lesson_becomes_first_instance_without_duplicate",
+        "tests/integration/scheduling/test_series_api.py::test_unbounded_series_prepares_later_range_without_ending_at_horizon",
+        "tests/integration/scheduling/test_series_api.py::test_series_operations_enforce_owner_csrf_and_source_version",
+        "tests/unit/scheduling/test_recurrence_domain.py::test_unresolved_time_outside_requested_hours_does_not_block_calendar",
+        "tests/unit/scheduling/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
       ]
     },
     "BR-038": {
       "pytest": [
-        "tests/test_recurrence_domain.py::test_monthly_rule_skips_missing_day_without_consuming_count",
-        "tests/test_recurrence_domain.py::test_weekly_slots_keep_local_time_and_individual_duration",
-        "tests/test_recurrence_domain.py::test_until_is_inclusive_and_expansion_budget_rejects_partial_results",
-        "tests/test_series_api.py::test_series_materializes_stable_instances_and_replays_one_request",
-        "tests/test_series_api.py::test_concurrent_creation_preparation_and_changes_are_serialized",
-        "tests/test_series_api.py::test_unbounded_series_prepares_later_range_without_ending_at_horizon",
-        "tests/test_series_api.py::test_configured_budget_returns_error_instead_of_partial_calendar",
-        "tests/test_series_storage.py::test_upgrade_preserves_old_lesson_history_and_rejects_duplicate_occurrence",
-        "tests/test_series_api.py::test_calendar_materializes_lesson_that_starts_before_requested_interval",
-        "tests/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
+        "tests/unit/scheduling/test_recurrence_domain.py::test_monthly_rule_skips_missing_day_without_consuming_count",
+        "tests/unit/scheduling/test_recurrence_domain.py::test_weekly_slots_keep_local_time_and_individual_duration",
+        "tests/unit/scheduling/test_recurrence_domain.py::test_until_is_inclusive_and_expansion_budget_rejects_partial_results",
+        "tests/integration/scheduling/test_series_api.py::test_series_materializes_stable_instances_and_replays_one_request",
+        "tests/integration/scheduling/test_series_api.py::test_concurrent_creation_preparation_and_changes_are_serialized",
+        "tests/integration/scheduling/test_series_api.py::test_unbounded_series_prepares_later_range_without_ending_at_horizon",
+        "tests/integration/scheduling/test_series_api.py::test_configured_budget_returns_error_instead_of_partial_calendar",
+        "tests/integration/scheduling/test_series_storage.py::test_upgrade_preserves_old_lesson_history_and_rejects_duplicate_occurrence",
+        "tests/integration/scheduling/test_series_api.py::test_calendar_materializes_lesson_that_starts_before_requested_interval",
+        "tests/unit/scheduling/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -526,39 +526,39 @@
     },
     "BR-042": {
       "pytest": [
-        "tests/test_series_api.py::test_series_materializes_stable_instances_and_replays_one_request",
-        "tests/test_series_api.py::test_group_series_uses_snapshot_and_explicit_membership_refresh"
+        "tests/integration/scheduling/test_series_api.py::test_series_materializes_stable_instances_and_replays_one_request",
+        "tests/integration/scheduling/test_series_api.py::test_group_series_uses_snapshot_and_explicit_membership_refresh"
       ]
     },
     "BR-043": {
       "pytest": [
-        "tests/test_series_api.py::test_existing_lesson_becomes_first_instance_without_duplicate",
-        "tests/test_series_api.py::test_moved_exception_survives_future_change_and_explicit_overwrite",
-        "tests/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
-        "tests/test_series_api.py::test_concurrent_creation_preparation_and_changes_are_serialized",
-        "tests/test_series_storage.py::test_upgrade_preserves_old_lesson_history_and_rejects_duplicate_occurrence",
-        "tests/test_series_api.py::test_retired_revisions_do_not_consume_active_preparation_budget"
+        "tests/integration/scheduling/test_series_api.py::test_existing_lesson_becomes_first_instance_without_duplicate",
+        "tests/integration/scheduling/test_series_api.py::test_moved_exception_survives_future_change_and_explicit_overwrite",
+        "tests/integration/scheduling/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
+        "tests/integration/scheduling/test_series_api.py::test_concurrent_creation_preparation_and_changes_are_serialized",
+        "tests/integration/scheduling/test_series_storage.py::test_upgrade_preserves_old_lesson_history_and_rejects_duplicate_occurrence",
+        "tests/integration/scheduling/test_series_api.py::test_retired_revisions_do_not_consume_active_preparation_budget"
       ]
     },
     "BR-040": {
       "pytest": [
-        "tests/test_series_api.py::test_moved_exception_survives_future_change_and_explicit_overwrite",
-        "tests/test_series_api.py::test_following_scope_preserves_preceding_future_lessons",
-        "tests/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
-        "tests/test_series_api.py::test_concurrent_creation_preparation_and_changes_are_serialized",
-        "tests/test_series_api.py::test_unbounded_series_prepares_later_range_without_ending_at_horizon",
-        "tests/test_series_api.py::test_series_operations_enforce_owner_csrf_and_source_version",
-        "tests/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
-        "tests/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
-        "tests/test_series_api.py::test_retired_revisions_do_not_consume_active_preparation_budget"
+        "tests/integration/scheduling/test_series_api.py::test_moved_exception_survives_future_change_and_explicit_overwrite",
+        "tests/integration/scheduling/test_series_api.py::test_following_scope_preserves_preceding_future_lessons",
+        "tests/integration/scheduling/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
+        "tests/integration/scheduling/test_series_api.py::test_concurrent_creation_preparation_and_changes_are_serialized",
+        "tests/integration/scheduling/test_series_api.py::test_unbounded_series_prepares_later_range_without_ending_at_horizon",
+        "tests/integration/scheduling/test_series_api.py::test_series_operations_enforce_owner_csrf_and_source_version",
+        "tests/integration/scheduling/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
+        "tests/integration/scheduling/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
+        "tests/integration/scheduling/test_series_api.py::test_retired_revisions_do_not_consume_active_preparation_budget"
       ]
     },
     "BR-039": {
       "pytest": [
-        "tests/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
-        "tests/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
-        "tests/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
-        "tests/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
+        "tests/integration/scheduling/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
+        "tests/integration/scheduling/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
+        "tests/integration/scheduling/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
+        "tests/unit/scheduling/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
       ],
       "playwright": [
         "teacher-workspace.spec.ts"
@@ -566,26 +566,26 @@
     },
     "BR-041": {
       "pytest": [
-        "tests/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
-        "tests/test_series_api.py::test_series_operations_enforce_owner_csrf_and_source_version",
-        "tests/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
-        "tests/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
-        "tests/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
+        "tests/integration/scheduling/test_series_api.py::test_series_consent_individual_decline_and_confirmed_pause_require_explicit_action",
+        "tests/integration/scheduling/test_series_api.py::test_series_operations_enforce_owner_csrf_and_source_version",
+        "tests/integration/scheduling/test_series_api.py::test_series_creation_audit_failure_rolls_back_series_lessons_and_request",
+        "tests/integration/scheduling/test_series_api.py::test_future_edits_and_series_deletion_preserve_started_lessons",
+        "tests/unit/scheduling/test_series_application.py::test_application_creates_pauses_and_restores_same_lesson_instances"
       ]
     },
     "BR-044": {
       "pytest": [
-        "tests/test_lesson_changes_domain.py::test_cancellation_keeps_snapshot_and_restores_with_version",
-        "tests/test_lesson_changes_api.py::test_cancel_restore_keeps_calendar_and_resets_confirmation",
-        "tests/test_lesson_changes_api.py::test_restored_series_occurrence_stays_exception",
-        "tests/test_lesson_changes_api.py::test_cancelled_future_lesson_can_be_removed_without_losing_history"
+        "tests/unit/scheduling/test_lesson_changes_domain.py::test_cancellation_keeps_snapshot_and_restores_with_version",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_cancel_restore_keeps_calendar_and_resets_confirmation",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_restored_series_occurrence_stays_exception",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_cancelled_future_lesson_can_be_removed_without_losing_history"
       ]
     },
     "BR-045": {
       "pytest": [
-        "tests/test_lesson_changes_domain.py::test_request_validates_time_version_and_participant",
-        "tests/test_lesson_changes_api.py::test_reschedule_request_is_versioned_and_concurrent_decision_runs_once",
-        "tests/test_lesson_changes_api.py::test_withdraw_reject_permissions_and_csrf"
+        "tests/unit/scheduling/test_lesson_changes_domain.py::test_request_validates_time_version_and_participant",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_reschedule_request_is_versioned_and_concurrent_decision_runs_once",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_withdraw_reject_permissions_and_csrf"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -593,84 +593,84 @@
     },
     "BR-046": {
       "pytest": [
-        "tests/test_lessons_api.py::test_concurrent_edits_and_logical_deletion_keep_ordered_history"
+        "tests/integration/scheduling/test_lessons_api.py::test_concurrent_edits_and_logical_deletion_keep_ordered_history"
       ]
     },
     "BR-047": {
       "pytest": [
-        "tests/test_lesson_changes_api.py::test_cancel_restore_keeps_calendar_and_resets_confirmation"
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_cancel_restore_keeps_calendar_and_resets_confirmation"
       ]
     },
     "BR-048": {
       "pytest": [
-        "tests/test_lesson_changes_api.py::test_request_acceptance_audit_failure_rolls_back",
-        "tests/test_lesson_changes_api.py::test_reschedule_request_is_versioned_and_concurrent_decision_runs_once",
-        "tests/test_lesson_changes_storage.py::test_upgrade_keeps_old_snapshots_and_database_rejects_duplicate_open_request"
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_request_acceptance_audit_failure_rolls_back",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_reschedule_request_is_versioned_and_concurrent_decision_runs_once",
+        "tests/integration/scheduling/test_lesson_changes_storage.py::test_upgrade_keeps_old_snapshots_and_database_rejects_duplicate_open_request"
       ]
     },
     "BR-052": {
       "pytest": [
-        "tests/test_lesson_changes_domain.py::test_group_member_requests_only_own_cancellation",
-        "tests/test_lesson_changes_api.py::test_group_request_cancels_only_own_member_and_hides_other_requests"
+        "tests/unit/scheduling/test_lesson_changes_domain.py::test_group_member_requests_only_own_cancellation",
+        "tests/integration/scheduling/test_lesson_changes_api.py::test_group_request_cancels_only_own_member_and_hides_other_requests"
       ]
     },
     "BR-053": {
       "pytest": [
-        "tests/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
-        "tests/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
+        "tests/unit/scheduling/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
       ]
     },
     "BR-054": {
       "pytest": [
-        "tests/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
-        "tests/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
+        "tests/unit/scheduling/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
       ]
     },
     "BR-055": {
       "pytest": [
-        "tests/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
-        "tests/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
+        "tests/unit/scheduling/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
       ]
     },
     "BR-056": {
       "pytest": [
-        "tests/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
       ]
     },
     "BR-057": {
       "pytest": [
-        "tests/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable"
       ]
     },
     "BR-061": {
       "pytest": [
-        "tests/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
-        "tests/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable",
-        "tests/test_lesson_completion.py::test_completion_failure_rolls_back_and_rejects_foreign_attendance"
+        "tests/unit/scheduling/test_lesson_completion_domain.py::test_completion_requires_started_lesson_and_consistent_attendance",
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_is_manual_private_versioned_and_correctable",
+        "tests/integration/scheduling/test_lesson_completion.py::test_completion_failure_rolls_back_and_rejects_foreign_attendance"
       ]
     },
     "BR-062": {
       "pytest": [
-        "tests/test_availability_api.py::test_publication_change_invalidates_reservation_and_stale_versions"
+        "tests/integration/scheduling/test_availability_api.py::test_publication_change_invalidates_reservation_and_stale_versions"
       ]
     },
     "BR-063": {
       "pytest": [
-        "tests/test_availability_api.py::test_blocks_breaks_and_group_visibility_with_recurring_windows"
+        "tests/integration/scheduling/test_availability_api.py::test_blocks_breaks_and_group_visibility_with_recurring_windows"
       ]
     },
     "BR-064": {
       "pytest": [
-        "tests/test_availability_domain.py::test_cells_preserve_free_remainder_and_respect_breaks_without_doubling",
-        "tests/test_availability_api.py::test_competing_students_cannot_book_same_time",
-        "tests/test_availability_api.py::test_saved_break_survives_lowered_configuration",
-        "tests/test_availability_api.py::test_future_series_outside_preparation_horizon_still_blocks_booking"
+        "tests/unit/scheduling/test_availability_domain.py::test_cells_preserve_free_remainder_and_respect_breaks_without_doubling",
+        "tests/integration/scheduling/test_availability_api.py::test_competing_students_cannot_book_same_time",
+        "tests/integration/scheduling/test_availability_api.py::test_saved_break_survives_lowered_configuration",
+        "tests/integration/scheduling/test_availability_api.py::test_future_series_outside_preparation_horizon_still_blocks_booking"
       ]
     },
     "BR-065": {
       "pytest": [
-        "tests/test_availability_api.py::test_instant_booking_replays_and_preserves_remaining_slots",
-        "tests/test_availability_api.py::test_approval_reserves_expires_and_teacher_accepts_current_request"
+        "tests/integration/scheduling/test_availability_api.py::test_instant_booking_replays_and_preserves_remaining_slots",
+        "tests/integration/scheduling/test_availability_api.py::test_approval_reserves_expires_and_teacher_accepts_current_request"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -678,9 +678,9 @@
     },
     "BR-066": {
       "pytest": [
-        "tests/test_availability_domain.py::test_reservation_is_single_decision_and_expires_before_start",
-        "tests/test_availability_api.py::test_publication_change_invalidates_reservation_and_stale_versions",
-        "tests/test_availability_api.py::test_booking_audit_failure_rolls_back_claim_and_lesson"
+        "tests/unit/scheduling/test_availability_domain.py::test_reservation_is_single_decision_and_expires_before_start",
+        "tests/integration/scheduling/test_availability_api.py::test_publication_change_invalidates_reservation_and_stale_versions",
+        "tests/integration/scheduling/test_availability_api.py::test_booking_audit_failure_rolls_back_claim_and_lesson"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -688,8 +688,8 @@
     },
     "BR-067": {
       "pytest": [
-        "tests/test_availability_api.py::test_observer_permissions_responsibility_transfer_and_foreign_owner",
-        "tests/test_availability_api.py::test_database_rejects_booking_with_foreign_publication_owner"
+        "tests/integration/scheduling/test_availability_api.py::test_observer_permissions_responsibility_transfer_and_foreign_owner",
+        "tests/integration/scheduling/test_availability_api.py::test_database_rejects_booking_with_foreign_publication_owner"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -697,7 +697,7 @@
     },
     "BR-068": {
       "pytest": [
-        "tests/test_availability_api.py::test_blocks_breaks_and_group_visibility_with_recurring_windows"
+        "tests/integration/scheduling/test_availability_api.py::test_blocks_breaks_and_group_visibility_with_recurring_windows"
       ],
       "playwright": [
         "participant-booking.spec.ts"
@@ -705,45 +705,45 @@
     },
     "BR-069": {
       "pytest": [
-        "tests/test_availability_api.py::test_selecting_one_time_option_moves_existing_lesson_once"
+        "tests/integration/scheduling/test_availability_api.py::test_selecting_one_time_option_moves_existing_lesson_once"
       ]
     },
     "BR-070": {
       "pytest": [
-        "tests/test_availability_api.py::test_student_hours_only_expose_free_intervals_and_suggest_matches"
+        "tests/integration/scheduling/test_availability_api.py::test_student_hours_only_expose_free_intervals_and_suggest_matches"
       ]
     },
     "BR-019": {
       "pytest": [
-        "tests/test_child_accounts_api.py::test_adult_creates_child_and_transfers_or_releases_management",
-        "tests/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
-        "tests/test_identity_children.py::test_child_credentials_and_manager_lifecycle",
-        "tests/test_identity_children.py::test_deleted_manager_leaves_child_independent",
-        "tests/test_identity_children.py::test_child_login_migration_preserves_existing_account_and_refuses_loss",
-        "tests/test_identity_children.py::test_only_one_concurrent_transfer_accept_succeeds"
+        "tests/integration/identity/test_child_accounts_api.py::test_adult_creates_child_and_transfers_or_releases_management",
+        "tests/integration/identity/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
+        "tests/integration/identity/test_identity_children.py::test_child_credentials_and_manager_lifecycle",
+        "tests/integration/identity/test_identity_children.py::test_deleted_manager_leaves_child_independent",
+        "tests/integration/identity/test_identity_children.py::test_child_login_migration_preserves_existing_account_and_refuses_loss",
+        "tests/integration/identity/test_identity_children.py::test_only_one_concurrent_transfer_accept_succeeds"
       ]
     },
     "BR-020": {
       "pytest": [
-        "tests/test_child_accounts_api.py::test_adult_creates_child_and_transfers_or_releases_management",
-        "tests/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
-        "tests/test_identity_children.py::test_child_credentials_and_manager_lifecycle",
-        "tests/test_identity_children.py::test_deleted_manager_leaves_child_independent",
-        "tests/test_identity_children.py::test_child_login_migration_preserves_existing_account_and_refuses_loss",
-        "tests/test_identity_children.py::test_only_one_concurrent_transfer_accept_succeeds"
+        "tests/integration/identity/test_child_accounts_api.py::test_adult_creates_child_and_transfers_or_releases_management",
+        "tests/integration/identity/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
+        "tests/integration/identity/test_identity_children.py::test_child_credentials_and_manager_lifecycle",
+        "tests/integration/identity/test_identity_children.py::test_deleted_manager_leaves_child_independent",
+        "tests/integration/identity/test_identity_children.py::test_child_login_migration_preserves_existing_account_and_refuses_loss",
+        "tests/integration/identity/test_identity_children.py::test_only_one_concurrent_transfer_accept_succeeds"
       ]
     },
     "BR-100": {
       "pytest": [
-        "tests/test_child_accounts_api.py::test_adult_creates_child_and_transfers_or_releases_management",
-        "tests/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
-        "tests/test_child_accounts_api.py::test_child_creation_races_with_invited_registration"
+        "tests/integration/identity/test_child_accounts_api.py::test_adult_creates_child_and_transfers_or_releases_management",
+        "tests/integration/identity/test_child_accounts_api.py::test_existing_student_is_not_managed_and_child_creation_is_atomic",
+        "tests/integration/identity/test_child_accounts_api.py::test_child_creation_races_with_invited_registration"
       ]
     },
     "BR-101": {
       "pytest": [
-        "tests/test_assignments.py::test_bank_search_collection_membership_and_delete",
-        "tests/test_assignments.py::test_migration_and_storage_owner_constraints"
+        "tests/integration/assignments/test_assignments.py::test_bank_search_collection_membership_and_delete",
+        "tests/integration/assignments/test_assignments.py::test_migration_and_storage_owner_constraints"
       ],
       "playwright": [
         "teaching-materials.spec.ts"
@@ -751,11 +751,11 @@
     },
     "BR-102": {
       "pytest": [
-        "tests/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
-        "tests/test_assignments.py::test_invalid_material_and_unsafe_uploads",
-        "tests/test_assignments.py::test_upload_uses_configured_limit_without_relaxing_json_limit",
-        "tests/test_assignments.py::test_content_and_file_validation_without_database",
-        "tests/test_assignments.py::test_file_attachment_and_deletion_race"
+        "tests/integration/assignments/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
+        "tests/integration/assignments/test_assignments.py::test_invalid_material_and_unsafe_uploads",
+        "tests/integration/assignments/test_assignments.py::test_upload_uses_configured_limit_without_relaxing_json_limit",
+        "tests/integration/assignments/test_assignments.py::test_content_and_file_validation_without_database",
+        "tests/integration/assignments/test_assignments.py::test_file_attachment_and_deletion_race"
       ],
       "playwright": [
         "teaching-materials.spec.ts"
@@ -763,29 +763,29 @@
     },
     "BR-103": {
       "pytest": [
-        "tests/test_assignments.py::test_bank_search_collection_membership_and_delete"
+        "tests/integration/assignments/test_assignments.py::test_bank_search_collection_membership_and_delete"
       ]
     },
     "BR-108": {
       "pytest": [
-        "tests/test_assignments.py::test_bank_search_collection_membership_and_delete"
+        "tests/integration/assignments/test_assignments.py::test_bank_search_collection_membership_and_delete"
       ]
     },
     "BR-109": {
       "pytest": [
-        "tests/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
-        "tests/test_assignments.py::test_bank_owner_role_and_csrf",
-        "tests/test_assignments.py::test_file_attachment_and_deletion_race",
-        "tests/test_assignments.py::test_migration_and_storage_owner_constraints",
-        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation",
-        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+        "tests/integration/assignments/test_assignments.py::test_files_are_private_immutable_and_downloadable_only_through_attachment",
+        "tests/integration/assignments/test_assignments.py::test_bank_owner_role_and_csrf",
+        "tests/integration/assignments/test_assignments.py::test_file_attachment_and_deletion_race",
+        "tests/integration/assignments/test_assignments.py::test_migration_and_storage_owner_constraints",
+        "tests/integration/assignments/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation",
+        "tests/integration/assignments/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-110": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
-        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
+        "tests/integration/assignments/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
       ],
       "playwright": [
         "teaching-materials.spec.ts"
@@ -793,40 +793,40 @@
     },
     "BR-111": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_json_limits_are_scoped"
       ]
     },
     "BR-112": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
       ]
     },
     "BR-113": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
       ]
     },
     "BR-114": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
       ]
     },
     "BR-115": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation",
-        "tests/test_interactive_tests.py::test_test_migration_preserves_bank_and_refuses_data_loss",
-        "tests/test_interactive_tests.py::test_test_attachment_and_file_delete_race"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation",
+        "tests/integration/assignments/test_interactive_tests.py::test_test_migration_preserves_bank_and_refuses_data_loss",
+        "tests/integration/assignments/test_interactive_tests.py::test_test_attachment_and_file_delete_race"
       ]
     },
     "BR-116": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
-        "tests/test_interactive_tests.py::test_constructor_json_limits_are_scoped",
-        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring",
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_json_limits_are_scoped",
+        "tests/integration/assignments/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ],
       "playwright": [
         "teaching-materials.spec.ts"
@@ -834,40 +834,40 @@
     },
     "BR-117": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
+        "tests/integration/assignments/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
       ]
     },
     "BR-118": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
+        "tests/integration/assignments/test_interactive_tests.py::test_question_readiness_and_exact_choice_scoring"
       ]
     },
     "BR-119": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness"
       ]
     },
     "BR-120": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
       ]
     },
     "BR-121": {
       "pytest": [
-        "tests/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
-        "tests/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
+        "tests/integration/assignments/test_interactive_tests.py::test_constructor_drafts_snapshots_copy_preview_and_readiness",
+        "tests/integration/assignments/test_interactive_tests.py::test_shared_files_collections_and_owner_isolation"
       ]
     },
     "BR-122": {
       "pytest": [
-        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned",
-        "tests/test_assigned_work.py::test_lesson_snapshot_recipients_support_exclusions"
+        "tests/integration/assignments/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned",
+        "tests/integration/assignments/test_assigned_work.py::test_lesson_snapshot_recipients_support_exclusions"
       ]
     },
     "BR-123": {
       "pytest": [
-        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+        "tests/integration/assignments/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
       ],
       "playwright": [
         "teaching-materials.spec.ts"
@@ -875,12 +875,12 @@
     },
     "BR-124": {
       "pytest": [
-        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+        "tests/integration/assignments/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
       ]
     },
     "BR-126": {
       "pytest": [
-        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+        "tests/integration/assignments/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
       ],
       "playwright": [
         "teaching-materials.spec.ts"
@@ -888,57 +888,57 @@
     },
     "BR-127": {
       "pytest": [
-        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+        "tests/integration/assignments/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
       ]
     },
     "BR-134": {
       "pytest": [
-        "tests/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
+        "tests/integration/assignments/test_assigned_work.py::test_group_recipients_are_individual_fixed_and_card_owned"
       ]
     },
     "BR-104": {
       "pytest": [
-        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+        "tests/integration/assignments/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-107": {
       "pytest": [
-        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+        "tests/integration/assignments/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-125": {
       "pytest": [
-        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+        "tests/integration/assignments/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-131": {
       "pytest": [
-        "tests/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
+        "tests/integration/assignments/test_assigned_work.py::test_snapshots_files_opening_and_current_student_history"
       ]
     },
     "BR-128": {
       "pytest": [
-        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+        "tests/integration/assignments/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
       ]
     },
     "BR-129": {
       "pytest": [
-        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+        "tests/integration/assignments/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
       ]
     },
     "BR-130": {
       "pytest": [
-        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+        "tests/integration/assignments/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
       ]
     },
     "BR-132": {
       "pytest": [
-        "tests/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
+        "tests/integration/assignments/test_assigned_work.py::test_batch_correction_deadlines_and_cancellation_preserve_started"
       ]
     },
     "BR-133": {
       "pytest": [
-        "tests/test_assigned_work.py::test_lesson_snapshot_recipients_support_exclusions"
+        "tests/integration/assignments/test_assigned_work.py::test_lesson_snapshot_recipients_support_exclusions"
       ]
     }
   }
