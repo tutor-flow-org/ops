@@ -1,0 +1,53 @@
+# Только для управляемого локального DEV; не использовать в production.
+services:
+  migrate:
+    image: ${TUTORFLOW_DEV_PROJECT:?Задайте проект DEV}-backend:dev
+    build:
+      context: ../../backend
+      dockerfile: ../ops/deploy/Dockerfile.backend
+    environment:
+      IDENTITY_DATABASE_URL: postgresql+psycopg://tutorflow:${POSTGRES_PASSWORD:?Задайте пароль}@db:5432/tutorflow
+    command: ["/app/.venv/bin/alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+  backend:
+    image: ${TUTORFLOW_DEV_PROJECT:?Задайте проект DEV}-backend:dev
+    build:
+      context: ../../backend
+      dockerfile: ../ops/deploy/Dockerfile.backend
+    environment:
+      IDENTITY_DATABASE_URL: postgresql+psycopg://tutorflow:${POSTGRES_PASSWORD:?Задайте пароль}@db:5432/tutorflow
+      IDENTITY_SECRET: ${IDENTITY_SECRET:?Задайте ключ DEV}
+      IDENTITY_LOCAL_MAILPIT: "1"
+      IDENTITY_LOCAL_MAILPIT_HOST: mailpit
+      IDENTITY_SECURE_COOKIE: "0"
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:?Задайте порт API}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+  frontend:
+    image: ${TUTORFLOW_DEV_PROJECT:?Задайте проект DEV}-frontend:dev
+    build:
+      context: ../../frontend
+      dockerfile: ../ops/deploy/Dockerfile.frontend
+    environment:
+      TUTORFLOW_API_ORIGIN: http://backend:8000
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:?Задайте порт frontend}:4173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      backend:
+        condition: service_healthy

@@ -12,9 +12,12 @@ test("преподаватель сохраняет материал, готов
   let code = "";
   await expect
     .poll(async () => {
-      const response = await request.get("http://127.0.0.1:8865/__e2e/code", {
-        params: { kind: "email", contact: email },
-      });
+      const response = await request.get(
+        `http://127.0.0.1:${process.env.TUTORFLOW_E2E_API_PORT ?? "8865"}/__e2e/code`,
+        {
+          params: { kind: "email", contact: email },
+        },
+      );
       if (!response.ok()) return "";
       code = ((await response.json()) as { code: string }).code;
       return code;
