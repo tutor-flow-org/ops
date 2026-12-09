@@ -44,5 +44,7 @@
   "tests/test_students_api.py": "tests/integration/students/test_students_api.py",
   "tests/test_students_domain.py": "tests/unit/students/test_students_domain.py",
   "tests/test_students_storage.py": "tests/integration/students/test_students_storage.py",
-  "tests/test_workspace_migrations.py": "tests/integration/system/test_workspace_migrations.py"
+  "tests/test_workspace_migrations.py": "tests/integration/system/test_workspace_migrations.py",
+  "tests/unit/scheduling/test_lessons_application.py": "tests/integration/scheduling/test_lessons_application.py",
+  "tests/unit/scheduling/test_series_application.py": "tests/integration/scheduling/test_series_application.py"
 }

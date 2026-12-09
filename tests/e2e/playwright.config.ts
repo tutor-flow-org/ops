@@ -14,10 +14,12 @@ const apiURL = `http://127.0.0.1:${apiPort}`;
 const gracefulShutdown = { signal: "SIGTERM", timeout: 10_000 } as const;
 
 export default defineConfig({
+  forbidOnly: true,
   testDir: ".",
-  testIgnore: "cabinet-preview.spec.ts",
-  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
-  outputDir: "test-results",
+  workers: 2,
+  testIgnore: ["cabinet-preview.spec.ts", "frontend/**"],
+  reporter: [["list"], ["html", { outputFolder: "playwright-report/real", open: "never" }]],
+  outputDir: "test-results/real",
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
   webServer: [
     {
