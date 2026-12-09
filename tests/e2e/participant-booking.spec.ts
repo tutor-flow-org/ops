@@ -69,9 +69,11 @@ test("ученик записывается на опубликованный с
     await expect(student.getByRole("heading", { name: "Приглашение для ученика" })).toBeVisible();
     await register(student, request, `booking-student-${suffix}@example.com`, studentName);
     await expect(student).toHaveURL(/\/student$/);
+    await student.getByText("Подробнее: расписание и подключения", { exact: true }).click();
     await expect(student.getByRole("link", { name: new RegExp(teacherName) })).toBeVisible();
 
     await teacher.goto("/teacher/schedule");
+    await teacher.getByText("Подробнее: личные блоки и запись", { exact: true }).click();
     const availability = teacher.getByRole("region", { name: "Свободное время и запись" });
     await availability.getByRole("button", { name: "Опубликовать время" }).click();
     const form = availability.getByRole("form", { name: "Публикация времени" });
@@ -89,6 +91,7 @@ test("ученик записывается на опубликованный с
     ).toContainText(studentName);
 
     await student.reload();
+    await student.getByText("Подробнее: расписание и подключения", { exact: true }).click();
     const schedule = student.getByRole("region", { name: "Расписание" });
     await schedule.getByRole("button", { name: "Следующая неделя" }).click();
     await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
@@ -103,6 +106,7 @@ test("ученик записывается на опубликованный с
     await expect(slot).toHaveCount(0);
 
     await teacher.reload();
+    await teacher.getByText("Подробнее: личные блоки и запись", { exact: true }).click();
     const booking = availability
       .getByRole("article")
       .filter({ hasText: studentName })
@@ -117,6 +121,7 @@ test("ученик записывается на опубликованный с
     ).toBeVisible();
 
     await student.reload();
+    await student.getByText("Подробнее: расписание и подключения", { exact: true }).click();
     await schedule.getByRole("button", { name: "Следующая неделя" }).click();
     const lesson = schedule
       .getByRole("listitem")

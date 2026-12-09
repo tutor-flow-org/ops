@@ -41,12 +41,14 @@
         "tests/test_calendar_domain.py::test_system_timezone_is_rejected"
       ],
       "playwright": [
-        "teacher-workspace.spec.ts"
+        "teacher-workspace.spec.ts",
+        "cabinet-preview.spec.ts"
       ]
     },
     "BR-003": {
       "playwright": [
-        "teacher-workspace.spec.ts"
+        "teacher-workspace.spec.ts",
+        "cabinet-preview.spec.ts"
       ]
     },
     "BR-004": {

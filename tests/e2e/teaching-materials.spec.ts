@@ -48,6 +48,7 @@ test("преподаватель сохраняет материал, готов
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "condition.txt" }).click();
   expect((await download).suggestedFilename()).toBe("condition.txt");
+  await page.getByText("Подробнее: тесты и выданные работы", { exact: true }).click();
   await page.getByRole("link", { name: "Интерактивные тесты", exact: true }).click();
   await page.getByRole("button", { name: "Новый тест" }).click();
   const editor = page.getByRole("region", { name: "Редактор теста" });
