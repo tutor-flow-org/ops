@@ -10,6 +10,6 @@
     "test:mailpit": "playwright test --config mailpit.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.2"
   }
 }
