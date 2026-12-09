@@ -36,16 +36,16 @@ def e2e_environment():
     values = {}
     if manifest.is_file():
         ports = json.loads(manifest.read_text()).get("ports", {})
-        values = {key: ports.get(key) for key in ("E2E_API", "E2E_WEB")}
+        values = {key: ports.get(key) for key in ("E2E_API", "E2E_WEB", "E2E_PREVIEW", "E2E_DEMO")}
     sockets = []
     try:
-        for key in ("E2E_API", "E2E_WEB"):
+        for key in ("E2E_API", "E2E_WEB", "E2E_PREVIEW", "E2E_DEMO"):
             if not values.get(key):
                 sock = socket.socket()
                 sockets.append(sock)
                 sock.bind(("127.0.0.1", 0))
                 values[key] = sock.getsockname()[1]
-        if len(set(values.values())) != 2 or not all(type(port) is int and 1024 <= port <= 65535 for port in values.values()):
+        if len(set(values.values())) != 4 or not all(type(port) is int and 1024 <= port <= 65535 for port in values.values()):
             raise ValueError("Недопустимые порты E2E")
         return {**os.environ, **{f"TUTORFLOW_{key}_PORT": str(port) for key, port in values.items()}}
     finally:
@@ -64,9 +64,9 @@ def compose_check():
                 "-f", "deploy/compose.dev.yaml", "config", "--quiet"], "dev-config", env=env)
 
 
-def browser(args=()):
-    return run(["npm", "--prefix", "tests/e2e", "run", "test:e2e", "--", *args],
-               "e2e", env=e2e_environment())
+def browser(args=(), script="test:e2e"):
+    return run(["npm", "--prefix", "tests/e2e", "run", script, "--", *args],
+               script.replace(":", "-"), env={**e2e_environment(), "TUTORFLOW_TEST_MAILPIT": ""})
 
 
 def resolve_pytest_selector(selector):
@@ -156,10 +156,16 @@ def main():
         return all(results)
     results.append(run([sys.executable, "scripts/check.py", "--backend-root", str(BACKEND)], "docs", DOCS))
     results.append(check_rule_map())
-    if run(["npm", "run", "build"], "frontend-build", FRONTEND):
+    if run(["npm", "run", "build"], "frontend-build", FRONTEND, env={**os.environ, "VITE_DEMO": "0"}):
         results.append(browser())
+        demo_built = run(["npm", "run", "build", "--", "--outDir", ".artifacts/demo-dist", "--emptyOutDir"],
+                         "frontend-demo-build", FRONTEND, env={**os.environ, "VITE_DEMO": "1"})
+        results.append(demo_built)
+        if demo_built:
+            results.append(browser(script="test:frontend"))
     else:
         results.append(False)
+    results.append(browser(script="test:preview"))
     return all(results)
 
 

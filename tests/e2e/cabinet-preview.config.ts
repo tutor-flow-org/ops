@@ -14,6 +14,8 @@ export default defineConfig({
   testIgnore: [],
   testMatch: "cabinet-preview.spec.ts",
   workers: 1,
+  reporter: [["list"], ["html", { outputFolder: "playwright-report/preview", open: "never" }]],
+  outputDir: "test-results/preview",
   use: { ...config.use, baseURL: origin },
   webServer: {
     command: `npm run dev:preview -- --port ${port} --strictPort`,
