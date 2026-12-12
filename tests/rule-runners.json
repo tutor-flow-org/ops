@@ -291,11 +291,11 @@
     "playwright": 2
   },
   "BR-101": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 2
   },
   "BR-102": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 5
   },
   "BR-103": {
