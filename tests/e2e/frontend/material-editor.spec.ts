@@ -9,6 +9,10 @@ test("коллекции и повтор сохранения материала
   const uploads: string[] = [];
   const saves: Record<string, unknown>[] = [];
   const unexpected: string[] = [];
+  let richTextRequested = false;
+  page.on("request", (request) => {
+    if (request.url().includes("rich-text-content")) richTextRequested = true;
+  });
   await page.route("**/api/v1/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -79,7 +83,14 @@ test("коллекции и повтор сохранения материала
   const form = page.getByRole("form", { name: "Новый учебный материал", exact: true });
   await form
     .getByRole("textbox", { name: "Условие задания", exact: true })
-    .fill("<script>window.injected=true</script> Условие");
+    .fill("**Условие** и $x^2$\n\n<script>window.injected=true</script>");
+  expect(richTextRequested).toBe(false);
+  await form.getByRole("button", { name: "Предпросмотр условия", exact: true }).click();
+  const preview = form.getByRole("region", { name: "Предпросмотр условия", exact: true });
+  await expect(preview.locator("strong")).toHaveText("Условие");
+  await expect(preview.locator("math")).toHaveCount(1);
+  expect(richTextRequested).toBe(true);
+  await expect(preview.locator("script, img, iframe")).toHaveCount(0);
   await form.locator('input[type="file"]').setInputFiles([
     { name: "first.txt", mimeType: "text/plain", buffer: Buffer.from("first") },
     { name: "second.txt", mimeType: "text/plain", buffer: Buffer.from("second") },
@@ -87,7 +98,7 @@ test("коллекции и повтор сохранения материала
   await form.getByRole("button", { name: "Сохранить материал", exact: true }).click();
   await expect(form.getByRole("alert")).toBeVisible();
   await expect(form.getByRole("textbox", { name: "Условие задания", exact: true })).toHaveValue(
-    "<script>window.injected=true</script> Условие",
+    "**Условие** и $x^2$\n\n<script>window.injected=true</script>",
   );
   await expect(form.getByLabel("first.txt", { exact: true })).toBeChecked();
   await expect(form.getByLabel("second.txt", { exact: true })).toBeChecked();
