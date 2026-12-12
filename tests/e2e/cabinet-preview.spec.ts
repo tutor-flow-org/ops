@@ -4,7 +4,7 @@ const origin = `http://127.0.0.1:${process.env.TUTORFLOW_E2E_PREVIEW_PORT ?? "41
 
 test("прежние главные и журнал используют рабочие данные и сохраняют дополнительные действия @BR-003", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto(`${origin}/teacher`);
   await expect(page.getByRole("link", { name: /^Проверка/ })).toHaveText("Проверка");
   for (const title of ["Ближайшие занятия", "Требует внимания", "Нагрузка недели"]) {
@@ -19,6 +19,44 @@ test("прежние главные и журнал используют раб�
   await page.goto(`${origin}/teacher/students`);
   await expect(page.getByText("Журнал", { exact: true })).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
+  const student = page.getByRole("button", {
+    name: "Открыть карточку: Александр Иванов",
+    exact: true,
+  });
+  await student.click();
+  const profile = page.getByRole("dialog", { name: "Александр Иванов", exact: true });
+  await expect(profile).toBeVisible();
+  const bounds = await profile.boundingBox();
+  expect(bounds!.width).toBeGreaterThan(page.viewportSize()!.width * 0.9);
+  for (const name of ["Обзор", "Уроки", "Задания", "Материалы", "Оплаты", "Заметки"]) {
+    await expect(profile.getByRole("tab", { name, exact: true })).toBeVisible();
+  }
+  await profile.screenshot({ path: testInfo.outputPath("student-profile-desktop.png") });
+  await profile.getByRole("tab", { name: "Заметки", exact: true }).click();
+  await profile.getByLabel("Заметка", { exact: false }).fill("Сохранено из карточки ученика");
+  await profile.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(profile.getByRole("button", { name: "Сохранить", exact: true })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(profile).toHaveCount(0);
+  await expect(student).toBeFocused();
+  await student.click();
+  await profile.getByRole("tab", { name: "Заметки", exact: true }).click();
+  await expect(profile.getByLabel("Заметка", { exact: false })).toHaveValue(
+    "Сохранено из карточки ученика",
+  );
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await student.click();
+  await expect(profile).toBeVisible();
+  await profile.getByRole("tab", { name: "Заметки", exact: true }).click();
+  await expect(profile.getByLabel("Заметка", { exact: false })).toBeVisible();
+  const mobileBounds = await profile.boundingBox();
+  expect(mobileBounds!.x).toBe(0);
+  expect(mobileBounds!.width).toBe(390);
+  await profile.screenshot({ path: testInfo.outputPath("student-profile-mobile.png") });
+  await profile.getByRole("button", { name: "Закрыть карточку", exact: true }).click();
+  await expect(student).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`${origin}/student`);
   await expect(page.getByRole("heading", { name: /^Привет,/ })).toBeVisible();
   await expect(page.locator('img[src="/student-main/planner.webp"]')).toBeVisible();
