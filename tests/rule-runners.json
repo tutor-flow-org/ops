@@ -10,7 +10,7 @@
     "playwright": 1
   },
   "BR-004": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 3
   },
   "BR-005": {
@@ -85,7 +85,7 @@
     "pytest": 2
   },
   "BR-028": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 6
   },
   "BR-029": {
@@ -114,7 +114,8 @@
     "pytest": 1
   },
   "BR-037": {
-    "pytest": 9
+    "pytest": 9,
+    "playwright": 2
   },
   "BR-038": {
     "playwright": 1,
