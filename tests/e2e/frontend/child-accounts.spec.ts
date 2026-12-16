@@ -80,6 +80,8 @@ for (const incoming of [false, true]) {
             next_after: null,
           });
         if (path === "/me/students/card-1/profiles") return reply({ items: [], next_after: null });
+        if (path === "/me/students/card-1/work-results")
+          return reply({ items: [], next_after: null });
         if (path === "/me/child-accounts")
           return reply(management?.manager_id === accountId ? [management] : []);
       }
