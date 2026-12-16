@@ -34,6 +34,22 @@ function nextMonday() {
   return date.toISOString().slice(0, 10);
 }
 
+async function openStudentSchedule(page: Page) {
+  const schedule = page.getByRole("region", { name: "Расписание" });
+  const link = page.getByRole("link", { name: "Расписание", exact: true });
+  const disclosure = page.getByText("Подробнее: расписание и подключения", { exact: true });
+  await expect(schedule.or(link).or(disclosure).filter({ visible: true }).first()).toBeVisible();
+  if (!(await schedule.isVisible())) {
+    if (await link.isVisible()) {
+      await link.click();
+    } else {
+      await disclosure.click();
+    }
+  }
+  await expect(schedule).toBeVisible();
+  return schedule;
+}
+
 test("ученик записывается на опубликованный слот с согласованием @BR-005 @BR-007 @BR-098 @BR-065 @BR-066 @BR-067 @BR-068 @BR-045", async ({
   browser,
   request,
@@ -72,10 +88,9 @@ test("ученик записывается на опубликованный с
     await expect(student).toHaveURL(/\/student$/);
     await reveal(
       student,
-      "Подробнее: расписание и подключения",
-      student.getByRole("region", { name: "Расписание" }),
+      /^(Подробнее: расписание и подключения|Подключения к преподавателям)$/,
+      student.getByRole("link", { name: new RegExp(teacherName) }),
     );
-    await expect(student.getByRole("link", { name: new RegExp(teacherName) })).toBeVisible();
 
     await teacher.goto("/teacher/schedule");
     await reveal(
@@ -100,12 +115,7 @@ test("ученик записывается на опубликованный с
     ).toContainText(studentName);
 
     await student.reload();
-    await reveal(
-      student,
-      "Подробнее: расписание и подключения",
-      student.getByRole("region", { name: "Расписание" }),
-    );
-    const schedule = student.getByRole("region", { name: "Расписание" });
+    const schedule = await openStudentSchedule(student);
     await schedule.getByRole("button", { name: "Следующая неделя" }).click();
     await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
     await expect(schedule.getByText("На этой неделе занятий нет.", { exact: true })).toBeVisible();
@@ -138,11 +148,7 @@ test("ученик записывается на опубликованный с
     ).toBeVisible();
 
     await student.reload();
-    await reveal(
-      student,
-      "Подробнее: расписание и подключения",
-      student.getByRole("region", { name: "Расписание" }),
-    );
+    await openStudentSchedule(student);
     await schedule.getByRole("button", { name: "Следующая неделя" }).click();
     const lesson = schedule
       .getByRole("listitem")

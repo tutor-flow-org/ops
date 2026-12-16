@@ -84,7 +84,9 @@ test.describe("Issue #192 — общая оболочка рабочей сбо�
     const outage = { active: true };
     const unexpected = await accountApi(page, ["student"], outage);
     await page.goto("/student");
-    await expect(page.getByRole("alert")).toContainText("Не удалось загрузить страницу");
+    await expect(page.getByRole("alert")).toContainText(
+      /Не удалось загрузить (страницу|подключения)/,
+    );
     outage.active = false;
     await page.getByRole("button", { name: "Повторить", exact: true }).click();
     await expect(page.getByText(/Карточек пока нет/)).toBeVisible();
