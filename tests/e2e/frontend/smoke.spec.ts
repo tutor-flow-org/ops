@@ -49,6 +49,7 @@ test("live mock smoke: создание материала UC-011 и загру�
       materials.push(item);
       return reply(item, 201);
     }
+    if (method === "GET" && path === "/me/calendar-blocks") return reply([]);
     if (method === "GET" && path === "/lessons") return reply(list([]));
     unexpected.push(method + " " + path);
     return reply({ code: "unexpected_mock_request", status: 500 }, 500);

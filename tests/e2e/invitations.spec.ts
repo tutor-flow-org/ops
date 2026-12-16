@@ -149,7 +149,7 @@ test("API E2E: карточка, приглашения, собственные 
     await expect(learner).toHaveURL(/\/student$/);
     await reveal(
       learner,
-      "Подробнее: расписание и подключения",
+      /^(Подробнее: расписание и подключения|Подключения к преподавателям)$/,
       learner.getByRole("link", { name: /Анна Репетитор/ }),
     );
     expect(await learner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
