@@ -72,10 +72,9 @@ test("ученик записывается на опубликованный с
     await expect(student).toHaveURL(/\/student$/);
     await reveal(
       student,
-      "Подробнее: расписание и подключения",
-      student.getByRole("region", { name: "Расписание" }),
+      "Подключения к преподавателям",
+      student.getByRole("link", { name: new RegExp(teacherName) }),
     );
-    await expect(student.getByRole("link", { name: new RegExp(teacherName) })).toBeVisible();
 
     await teacher.goto("/teacher/schedule");
     await reveal(
@@ -99,12 +98,7 @@ test("ученик записывается на опубликованный с
       availability.getByRole("article").filter({ hasText: "Активная публикация" }),
     ).toContainText(studentName);
 
-    await student.reload();
-    await reveal(
-      student,
-      "Подробнее: расписание и подключения",
-      student.getByRole("region", { name: "Расписание" }),
-    );
+    await student.getByRole("link", { name: "Расписание", exact: true }).click();
     const schedule = student.getByRole("region", { name: "Расписание" });
     await schedule.getByRole("button", { name: "Следующая неделя" }).click();
     await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
@@ -138,11 +132,7 @@ test("ученик записывается на опубликованный с
     ).toBeVisible();
 
     await student.reload();
-    await reveal(
-      student,
-      "Подробнее: расписание и подключения",
-      student.getByRole("region", { name: "Расписание" }),
-    );
+    await expect(student.getByRole("region", { name: "Расписание" })).toBeVisible();
     await schedule.getByRole("button", { name: "Следующая неделя" }).click();
     const lesson = schedule
       .getByRole("listitem")

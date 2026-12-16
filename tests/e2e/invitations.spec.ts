@@ -149,7 +149,7 @@ test("API E2E: карточка, приглашения, собственные 
     await expect(learner).toHaveURL(/\/student$/);
     await reveal(
       learner,
-      "Подробнее: расписание и подключения",
+      "Подключения к преподавателям",
       learner.getByRole("link", { name: /Анна Репетитор/ }),
     );
     expect(await learner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -167,11 +167,7 @@ test("API E2E: карточка, приглашения, собственные 
     await expect(parent.getByRole("heading", { name: "Приглашение для родителя" })).toBeVisible();
     await register(parent, email(), "email", "Ольга Родитель");
     await expect(parent).toHaveURL(/\/parent$/);
-    await reveal(
-      parent,
-      "Подробнее: расписание и подключения",
-      parent.getByRole("link", { name: /Илья Ученик/ }),
-    );
+    await expect(parent.getByRole("link", { name: /Илья Ученик.*Результаты работ/ })).toBeVisible();
     const ownStudents = await parent.request.get("/api/v1/me/students");
     expect(ownStudents.ok()).toBeTruthy();
     expect((await ownStudents.json()).items).toEqual(
@@ -200,7 +196,7 @@ test("API E2E: карточка, приглашения, собственные 
     await teacher.getByRole("button", { name: "Отозвать доступ", exact: true }).click();
     await expect(teacher.getByText("Доступ отозван", { exact: true }).first()).toBeVisible();
     await parent.goto(detailUrl);
-    await reveal(parent, "Подробнее: расписание и подключения", parent.getByRole("alert"));
+    await expect(parent.getByRole("alert")).toBeVisible();
     await expect(parent.getByRole("heading", { name: "Илья Ученик", exact: true })).toHaveCount(0);
     await teacher.getByRole("dialog").getByRole("button", { name: "В архив", exact: true }).click();
     await expect(teacher.getByRole("button", { name: "Вернуть из архива" })).toBeVisible();
