@@ -74,14 +74,14 @@ def rule_inventory():
     sys.path.insert(0, str(DOCS / "scripts"))
     from specification import business_rule_ids
 
-    mapping = collect(BACKEND, ROOT / "tests/e2e", e2e_environment())
+    mapping, playwright_by_runner = collect(BACKEND, ROOT / "tests/e2e", e2e_environment())
     required = json.loads((ROOT / "tests/rule-runners.json").read_text())
     validate(mapping, required, business_rule_ids(DOCS))
     output = ROOT / ".artifacts/rule-map.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"rules": mapping}, indent=2, ensure_ascii=False) + "\n")
     print(f"Карта BR: {len(mapping)} правил, {sum(len(ids) for runners in mapping.values() for ids in runners.values())} связей; {output.relative_to(ROOT)}")
-    return mapping
+    return mapping, playwright_by_runner
 
 
 def check_rule_map():
@@ -90,23 +90,33 @@ def check_rule_map():
 
 
 def rule(ids):
-    mapping = rule_inventory()
+    mapping, playwright_by_runner = rule_inventory()
     commands = []
     for identifier in dict.fromkeys(ids):
         if identifier not in mapping:
             raise ValueError(f"{identifier}: нет требования или карты тестов")
-        for runner in mapping[identifier]:
-            commands.append((runner, identifier))
-    if any(runner == "playwright" for runner, _ in commands):
+        if "pytest" in mapping[identifier]:
+            commands.append(("pytest", identifier))
+        commands.extend(
+            (runner, identifier) for runner, inventory in playwright_by_runner.items()
+            if identifier in inventory
+        )
+    runners = {runner for runner, _ in commands}
+    if runners & {"test:e2e", "test:frontend"}:
         if not run(["npm", "run", "build"], "frontend-build", FRONTEND, env={**os.environ, "VITE_DEMO": "0"}):
             return False
+    if "test:frontend" in runners and not run(
+        ["npm", "run", "build", "--", "--outDir", ".artifacts/demo-dist", "--emptyOutDir"],
+        "frontend-demo-build", FRONTEND, env={**os.environ, "VITE_DEMO": "1"},
+    ):
+        return False
     results = []
     for runner, identifier in commands:
         if runner == "pytest":
             results.append(run(["uv", "run", "--locked", "pytest", "-q", "-m",
                                 identifier.lower().replace("-", "_")], identifier, BACKEND))
         else:
-            results.append(browser(("--grep", rf"@{identifier}(?:\s|$)")))
+            results.append(browser(("--grep", rf"@{identifier}(?:\s|$)"), script=runner))
     return all(results)
 
 

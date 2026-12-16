@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 // Support the transition from standalone panels to the same panels inside a disclosure.
-export async function reveal(page: Page, title: string | RegExp, target: Locator) {
+export async function reveal(page: Page, title: string, target: Locator) {
   const details = page.getByText(title, { exact: true });
   await expect(details.or(target).filter({ visible: true }).first()).toBeVisible();
   if (!(await target.isVisible())) {

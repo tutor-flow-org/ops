@@ -10,7 +10,7 @@
     "playwright": 1
   },
   "BR-004": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 3
   },
   "BR-005": {
@@ -37,6 +37,7 @@
     "pytest": 1
   },
   "BR-012": {
+    "playwright": 1,
     "pytest": 11
   },
   "BR-013": {
@@ -58,10 +59,12 @@
     "pytest": 1
   },
   "BR-019": {
-    "pytest": 6
+    "pytest": 6,
+    "playwright": 3
   },
   "BR-020": {
-    "pytest": 6
+    "pytest": 6,
+    "playwright": 3
   },
   "BR-021": {
     "playwright": 1,
@@ -84,7 +87,7 @@
     "pytest": 2
   },
   "BR-028": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 6
   },
   "BR-029": {
@@ -101,7 +104,8 @@
     "pytest": 1
   },
   "BR-033": {
-    "pytest": 7
+    "pytest": 7,
+    "playwright": 1
   },
   "BR-034": {
     "pytest": 2
@@ -113,7 +117,8 @@
     "pytest": 1
   },
   "BR-037": {
-    "pytest": 9
+    "pytest": 9,
+    "playwright": 2
   },
   "BR-038": {
     "playwright": 1,
@@ -158,7 +163,8 @@
     "pytest": 2
   },
   "BR-054": {
-    "pytest": 2
+    "pytest": 2,
+    "playwright": 1
   },
   "BR-055": {
     "pytest": 2
@@ -170,7 +176,8 @@
     "pytest": 1
   },
   "BR-061": {
-    "pytest": 3
+    "pytest": 3,
+    "playwright": 1
   },
   "BR-062": {
     "pytest": 1
@@ -198,10 +205,12 @@
     "pytest": 1
   },
   "BR-069": {
-    "pytest": 1
+    "pytest": 1,
+    "playwright": 1
   },
   "BR-070": {
-    "pytest": 1
+    "pytest": 1,
+    "playwright": 1
   },
   "BR-075": {
     "pytest": 3
@@ -229,12 +238,14 @@
     "pytest": 8
   },
   "BR-083": {
+    "playwright": 1,
     "pytest": 7
   },
   "BR-084": {
     "pytest": 4
   },
   "BR-085": {
+    "playwright": 1,
     "pytest": 1
   },
   "BR-086": {
@@ -281,14 +292,15 @@
     "pytest": 3
   },
   "BR-100": {
-    "pytest": 3
+    "pytest": 3,
+    "playwright": 2
   },
   "BR-101": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 2
   },
   "BR-102": {
-    "playwright": 1,
+    "playwright": 2,
     "pytest": 5
   },
   "BR-103": {
@@ -320,7 +332,8 @@
     "pytest": 1
   },
   "BR-114": {
-    "pytest": 1
+    "pytest": 1,
+    "playwright": 1
   },
   "BR-115": {
     "pytest": 4
@@ -345,14 +358,16 @@
     "pytest": 2
   },
   "BR-122": {
-    "pytest": 2
+    "pytest": 2,
+    "playwright": 1
   },
   "BR-123": {
     "playwright": 1,
     "pytest": 1
   },
   "BR-124": {
-    "pytest": 1
+    "pytest": 1,
+    "playwright": 1
   },
   "BR-125": {
     "pytest": 1
