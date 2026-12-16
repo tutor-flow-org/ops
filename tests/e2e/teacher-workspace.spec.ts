@@ -112,6 +112,7 @@ test("преподаватель регистрируется, настраив�
       ).toBeVisible();
       if (name === "Анна Группа") {
         const profiles = page.getByRole("region", { name: "Учебные профили" });
+        await reveal(page, "Подробнее: учебные профили и управление карточкой", profiles);
         await profiles.getByRole("button", { name: "Добавить профиль" }).click();
         await profiles.getByLabel("Предмет", { exact: true }).fill("Алгебра");
         await profiles.getByLabel("Цена за занятие, ₽").fill("850,25");
