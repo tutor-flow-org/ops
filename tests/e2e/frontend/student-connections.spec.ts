@@ -105,8 +105,11 @@ test("подключения ученика: подтверждение откл
     /\/invite#token=student-synthetic-token$/,
   );
   await profile.getByRole("button", { name: "Перевыпустить ссылку", exact: true }).click();
-  await expect(profile.locator("input[readonly]")).toHaveValue(
+  await expect(profile.getByLabel("Ссылка для родителя", { exact: true })).toHaveValue(
     /\/parent-invite#token=new-adult-synthetic-token$/,
+  );
+  await expect(profile.getByLabel("Ссылка для приглашения", { exact: true })).toHaveValue(
+    /\/invite#token=student-synthetic-token$/,
   );
   expect(calls).toContainEqual({
     method: "POST",
