@@ -33,13 +33,23 @@ class RuleInventoryTests(unittest.TestCase):
 
     def test_playwright_collects_nested_tags_but_not_disabled_tests(self):
         report = {"suites": [{"suites": [{"specs": [
-            {"file": "active.spec.ts", "tags": ["BR-001", "@BR-002", "other"],
+            {"file": "active.spec.ts", "title": "первый сценарий", "tags": ["BR-001", "@BR-002", "other"],
              "tests": [{"expectedStatus": "passed"}]},
-            {"file": "disabled.spec.ts", "tags": ["BR-003"],
+            {"file": "active.spec.ts", "title": "второй сценарий", "tags": ["BR-001"],
+             "tests": [{"expectedStatus": "passed"}]},
+            {"file": "disabled.spec.ts", "title": "отключённый сценарий", "tags": ["BR-003"],
              "tests": [{"expectedStatus": "skipped"}]},
         ]}]}]}
         self.assertEqual(playwright_inventory(report), {
-            "BR-001": ["active.spec.ts"], "BR-002": ["active.spec.ts"],
+            "BR-001": ["active.spec.ts::второй сценарий", "active.spec.ts::первый сценарий"],
+            "BR-002": ["active.spec.ts::первый сценарий"],
+        })
+        self.assertEqual(playwright_inventory(report, Path("frontend")), {
+            "BR-001": [
+                "frontend/active.spec.ts::второй сценарий",
+                "frontend/active.spec.ts::первый сценарий",
+            ],
+            "BR-002": ["frontend/active.spec.ts::первый сценарий"],
         })
 
     def test_missing_required_runner_or_unknown_rule_fails(self):

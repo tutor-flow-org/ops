@@ -7,6 +7,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
+PLAYWRIGHT_RUNNERS = ("test:e2e", "test:frontend", "test:preview")
+
+
 class PytestInventory:
     def __init__(self, output):
         self.output = output
@@ -23,7 +26,7 @@ class PytestInventory:
         self.output.write_text(json.dumps({key: sorted(ids) for key, ids in mapping.items()}))
 
 
-def playwright_inventory(report):
+def playwright_inventory(report, directory=Path(".")):
     mapping = {}
 
     def walk(suite):
@@ -33,7 +36,8 @@ def playwright_inventory(report):
             for tag in spec["tags"]:
                 identifier = tag.removeprefix("@")
                 if re.fullmatch(r"BR-\d{3}", identifier):
-                    mapping.setdefault(identifier, set()).add(spec["file"])
+                    path = (directory / spec["file"]).as_posix()
+                    mapping.setdefault(identifier, set()).add(f'{path}::{spec["title"]}')
         for child in suite.get("suites", []):
             walk(child)
 
@@ -56,15 +60,24 @@ def collect(backend, e2e, env):
             backend,
         )
         pytest = json.loads(output.read_text())
-    playwright = playwright_inventory(json.loads(checked_output(
-        ["npm", "exec", "--", "playwright", "test", "--list", "--reporter=json"],
-        e2e, env,
-    )))
+    playwright = {}
+    playwright_by_runner = {}
+    for runner in PLAYWRIGHT_RUNNERS:
+        report = json.loads(checked_output(
+            ["npm", "run", "--silent", runner, "--", "--list", "--reporter=json"],
+            e2e, env,
+        ))
+        directory = Path(report["config"]["rootDir"]).relative_to(e2e)
+        inventory = playwright_inventory(report, directory)
+        playwright_by_runner[runner] = inventory
+        for identifier, files in inventory.items():
+            playwright.setdefault(identifier, set()).update(files)
+
     result = {}
     for runner, mapping in (("pytest", pytest), ("playwright", playwright)):
         for identifier, selectors in mapping.items():
-            result.setdefault(identifier, {})[runner] = selectors
-    return dict(sorted(result.items()))
+            result.setdefault(identifier, {})[runner] = sorted(selectors)
+    return dict(sorted(result.items())), playwright_by_runner
 
 
 def validate(mapping, required, known):
