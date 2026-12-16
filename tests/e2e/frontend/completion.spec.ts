@@ -106,6 +106,8 @@ async function fixture(page: Page) {
           duration_minutes: 60,
         });
       if (path === "/me/calendar-blocks") return reply([]);
+      if (path === "/lesson-receivables/count") return reply({ count: 0 });
+      if (path === "/work-reviews") return reply(pageOf([]));
       if (path === "/lessons") return reply(pageOf(lessons));
       if (path === "/lessons/needs-completion")
         return reply(

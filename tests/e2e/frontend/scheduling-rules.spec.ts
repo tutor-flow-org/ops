@@ -44,7 +44,7 @@ for (const end of ["until", "never"] as const) {
       return reply({ code: "unexpected_test_request" }, 500);
     });
     await page.setViewportSize({ width: end === "until" ? 390 : 1440, height: 900 });
-    await page.goto("http://127.0.0.1:4175/teacher/schedule?view=week&date=2030-01-15");
+    await page.goto("/teacher/schedule?view=week&date=2030-01-15");
     await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
     await page.getByRole("button", { name: "Урок", exact: true }).click();
     const dialog = page.getByRole("dialog");

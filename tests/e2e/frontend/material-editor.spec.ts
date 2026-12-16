@@ -59,7 +59,7 @@ test("коллекции и повтор сохранения материала
     return reply({ status: 500, code: "unexpected_test_request" }, 500);
   });
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto("http://127.0.0.1:4175/teacher/tasks/mine");
+  await page.goto("/teacher/tasks/mine");
   await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
   await page
     .getByRole("button", { name: "Переименовать коллекцию Исходная коллекция", exact: true })

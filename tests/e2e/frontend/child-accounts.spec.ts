@@ -114,7 +114,7 @@ for (const incoming of [false, true]) {
       return reply({ code: "unexpected_test_request" }, 500);
     });
     await page.setViewportSize({ width: incoming ? 1440 : 390, height: 900 });
-    await page.goto("http://127.0.0.1:4175/parent?card=card-1");
+    await page.goto("/parent?card=card-1");
     await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
     await page.getByText("Подробнее: детский вход", { exact: true }).click();
     if (incoming) {
@@ -155,7 +155,7 @@ for (const incoming of [false, true]) {
       0,
     );
     hasCard = false; // Management remains accessible without a card connection.
-    await page.goto("http://127.0.0.1:4175/parent");
+    await page.goto("/parent");
     await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
     await page.getByText("Подробнее: детские входы", { exact: true }).click();
     await page.getByRole("button", { name: "Сбросить пароль ребёнка", exact: true }).click();
@@ -226,7 +226,7 @@ test("профиль ребёнка и самостоятельная смена
     throw new Error("Unexpected request: " + request.method() + " " + path);
   });
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto("http://127.0.0.1:4175/student");
+  await page.goto("/student");
   await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
   await page.getByText("Подробнее: профиль и вход", { exact: true }).click();
   await page.getByRole("button", { name: "Настроить профиль", exact: true }).click();
@@ -243,7 +243,7 @@ test("профиль ребёнка и самостоятельная смена
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   released = true;
   await page.getByRole("button", { name: "Изменить пароль и войти заново", exact: true }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:4175/#login");
+  await expect(page).toHaveURL("/#login");
   expect(passwords).toEqual([
     { password: "synthetic new password" },
     { password: "synthetic new password" },
