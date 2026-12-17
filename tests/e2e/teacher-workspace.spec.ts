@@ -51,7 +51,8 @@ test("преподаватель регистрируется, настраив�
   await page.getByRole("button", { name: "Добавить личный блок" }).click();
   const blocks = page.getByRole("list", { name: "Созданные блоки" });
   await expect(blocks.locator("time")).toHaveAttribute("datetime", "2026-12-01T03:00:00Z");
-  await expect(blocks).toContainText("Asia/Krasnoyarsk");
+  await expect(blocks.locator("time")).toContainText("10:00");
+  await expect(blocks).toContainText(/Красноярск|Asia\/Krasnoyarsk/);
   const second = await page.context().newPage();
   await second.goto("/teacher/settings");
   await second.getByRole("button", { name: "Настроить профиль" }).click();
