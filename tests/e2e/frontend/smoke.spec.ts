@@ -1,3 +1,4 @@
+import { reveal } from "../navigation";
 import { expect, test } from "@playwright/test";
 
 const list = (items: unknown[]) => ({ items, next_after: null });
@@ -38,6 +39,7 @@ test("live mock smoke: создание материала UC-011 и загру�
       return reply({ default_price: null, duration_minutes: 60 });
     if (method === "GET" && ["/groups", "/students/cards/card-1/profiles"].includes(path))
       return reply(list([]));
+    if (method === "GET" && path === "/assignment-tests") return reply(list([]));
     if (method === "GET" && path === "/assignment-collections") return reply(list([]));
     if (method === "GET" && path === "/assignments")
       return reply(
@@ -56,7 +58,14 @@ test("live mock smoke: создание материала UC-011 и загру�
   });
   await page.goto("/teacher/tasks/bank");
   await expect(page.getByRole("heading", { name: "Задания", level: 1, exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Пока нет материалов" })).toBeVisible();
+  const bank = page.getByRole("heading", { name: "Общий банк пока пуст" });
+  const empty = page.getByRole("heading", { name: "Пока нет материалов" });
+  await expect(bank.or(empty)).toBeVisible();
+  if (await bank.isVisible()) {
+    await page.getByRole("tab", { name: "Мои задания", exact: true }).click();
+    await reveal(page, "Мои материалы и коллекции", empty);
+  }
+  await expect(empty).toBeVisible();
   await page.getByRole("button", { name: "Новый материал", exact: true }).click();
   const form = page.getByRole("form", { name: "Новый учебный материал" });
   await form.getByLabel(/Название/).fill("Алгебра smoke");

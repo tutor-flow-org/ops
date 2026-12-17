@@ -382,7 +382,15 @@ test("банк вопросов: создание, исправление, ко�
   await page.setViewportSize({ width: 390, height: 1000 });
   const { calls, unexpected } = await fixture(page);
   await page.goto("/teacher/tasks/tests");
-  await page.getByText("Подробнее: банк отдельных вопросов", { exact: true }).click();
+  const mine = page.getByRole("tab", { name: "Мои задания", exact: true });
+  const previous = page.getByText("Подробнее: банк отдельных вопросов", { exact: true });
+  await expect(mine.or(previous)).toBeVisible();
+  if (await mine.isVisible()) {
+    await mine.click();
+    await page.getByText("Личный банк вопросов", { exact: true }).click();
+  } else {
+    await previous.click();
+  }
   await page.getByRole("button", { name: "Создать вопрос", exact: true }).click();
   await page.getByLabel("Название вопроса", { exact: true }).fill("Квадратные уравнения");
   await page.getByLabel("Условие", { exact: true }).fill("Решите уравнение x² = 4.");

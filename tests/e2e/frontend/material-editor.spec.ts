@@ -1,3 +1,4 @@
+import { reveal } from "../navigation";
 import { expect, test } from "@playwright/test";
 
 test("коллекции и повтор сохранения материала без повторной загрузки вложений @BR-101 @BR-102", async ({
@@ -29,7 +30,8 @@ test("коллекции и повтор сохранения материала
       if (path === "/auth/csrf") return reply({ csrf_token: "synthetic-csrf" });
       if (path === "/assignment-collections")
         return reply({ items: [collection], next_after: null });
-      if (path === "/assignments") return reply({ items: [], next_after: null });
+      if (path === "/assignments" || path === "/assignment-tests")
+        return reply({ items: [], next_after: null });
     }
     if (request.method() === "PATCH" && path === "/assignment-collections/collection-1") {
       if (failRename) {
@@ -61,9 +63,12 @@ test("коллекции и повтор сохранения материала
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/teacher/tasks/mine");
   await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
-  await page
-    .getByRole("button", { name: "Переименовать коллекцию Исходная коллекция", exact: true })
-    .click();
+  const rename = page.getByRole("button", {
+    name: "Переименовать коллекцию Исходная коллекция",
+    exact: true,
+  });
+  await reveal(page, "Мои материалы и коллекции", rename);
+  await rename.click();
   await page
     .getByLabel("Новое название коллекции", { exact: true })
     .fill("Коллекция для повторения");
