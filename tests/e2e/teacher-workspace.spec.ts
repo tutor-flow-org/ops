@@ -75,10 +75,9 @@ test("преподаватель регистрируется, настраив�
   await expect(second.getByRole("button", { name: "Загрузить блоки" })).toBeVisible();
   await second.close();
   await page.getByRole("button", { name: /^Аккаунт:/ }).click();
-  await Promise.all([
-    page.waitForURL((url) => url.pathname === "/"),
-    page.getByRole("menuitem", { name: "Выйти" }).click(),
-  ]);
+  await page.getByRole("menuitem", { name: "Выйти" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/");
+  await expect(page.getByRole("heading", { name: "Создайте кабинет" })).toBeVisible();
   await page.goto("/#login");
   await page.getByLabel("Почта, телефон или логин ребёнка").fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
