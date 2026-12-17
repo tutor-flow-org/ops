@@ -35,11 +35,19 @@ test("преподаватель сохраняет материал, готов
   await dialog.getByLabel("Имя", { exact: true }).fill("Иван Тестов");
   await dialog.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(page.getByText("Иван Тестов", { exact: true }).first()).toBeVisible();
-  await page.goto("/teacher/tasks/bank");
+  await page.goto("/teacher/tasks/mine");
+  const library = page.getByText("Мои материалы и коллекции", { exact: true });
+  await reveal(
+    page,
+    "Мои материалы и коллекции",
+    page.getByRole("button", { name: "Новый материал", exact: true }).first(),
+  );
+  const combined = await library.isVisible();
   await page.getByRole("button", { name: "Новый материал", exact: true }).first().click();
   await page.getByPlaceholder("Например, Уравнения с одной переменной").fill("Материал E2E");
   await page.getByLabel("Условие задания", { exact: true }).fill("Решите уравнение 2x = 8");
-  await page.locator('input[type="file"]').setInputFiles({
+  const material = page.getByRole("form", { name: "Новый учебный материал" });
+  await material.locator('input[type="file"]').setInputFiles({
     name: "condition.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("Условие"),
@@ -49,14 +57,21 @@ test("преподаватель сохраняет материал, готов
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "condition.txt" }).click();
   expect((await download).suggestedFilename()).toBe("condition.txt");
-  await reveal(
-    page,
-    "Подробнее: тесты и выданные работы",
-    page.getByRole("link", { name: "Интерактивные тесты", exact: true }),
-  );
-  await page.getByRole("link", { name: "Интерактивные тесты", exact: true }).click();
-  await page.getByRole("button", { name: "Новый тест" }).click();
-  const editor = page.getByRole("region", { name: "Редактор теста" });
+  // В CI соседний frontend может быть как до, так и после объединения конструктора.
+  if (combined) {
+    await page.getByRole("tab", { name: "Собрать", exact: true }).click();
+  } else {
+    await reveal(
+      page,
+      "Подробнее: тесты и выданные работы",
+      page.getByRole("link", { name: "Интерактивные тесты", exact: true }),
+    );
+    await page.getByRole("link", { name: "Интерактивные тесты", exact: true }).click();
+    await page.getByRole("button", { name: "Новый тест" }).click();
+  }
+  const editor = page.getByRole("region", {
+    name: combined ? "Черновик задания" : "Редактор теста",
+  });
   await editor.getByLabel("Название", { exact: true }).fill("Тест E2E");
   await editor.getByRole("button", { name: "Новый вопрос" }).click();
   await editor.getByLabel("Условие", { exact: true }).fill("Сколько будет 2 + 2?");
@@ -64,11 +79,20 @@ test("преподаватель сохраняет материал, готов
   await editor.getByLabel("Вариант 1", { exact: true }).fill("4");
   await editor.getByLabel("Вариант 2", { exact: true }).fill("5");
   await editor.getByLabel("Вариант 1 правильный").check();
-  await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
-  await expect(editor.getByText("Тест сохранён и готов к назначению.")).toBeVisible();
-  await editor.getByRole("button", { name: "Просмотр ученика" }).click();
-  await expect(editor.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
-  await editor.getByRole("button", { name: "Закрыть", exact: true }).click();
+  if (combined) {
+    await editor.getByRole("button", { name: "Готово", exact: true }).click();
+    await expect(editor.getByText("Сохранено", { exact: true })).toBeVisible();
+    await editor.getByRole("button", { name: "PDF", exact: true }).click();
+    await expect(dialog.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
+    await page.getByRole("tab", { name: "Мои задания", exact: true }).click();
+  } else {
+    await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(editor.getByText("Тест сохранён и готов к назначению.")).toBeVisible();
+    await editor.getByRole("button", { name: "Просмотр ученика" }).click();
+    await expect(editor.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
+    await editor.getByRole("button", { name: "Закрыть", exact: true }).click();
+  }
   await page.getByRole("link", { name: "Назначенные работы", exact: true }).click();
   const form = page.getByRole("form", { name: "Назначить работу" });
   await form.getByLabel("Материал или тест").selectOption({ label: "Материал E2E" });
