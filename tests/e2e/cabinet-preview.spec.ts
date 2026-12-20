@@ -1,3 +1,4 @@
+import { selfBookingEnabled, personalBlocksTitle } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 const origin = `http://127.0.0.1:${process.env.TUTORFLOW_E2E_PREVIEW_PORT ?? "4175"}`;
@@ -168,7 +169,7 @@ test("несколько учеников без группы и личная з
   expect(new Set(input.participants.map((person) => person.card_id)).size).toBe(2);
   await expect(form).toHaveCount(0);
   await expect(page.getByText("Несколько учеников", { exact: true })).toBeVisible();
-  await page.getByText("Подробнее: личные блоки и запись", { exact: true }).click();
+  await page.getByText(personalBlocksTitle, { exact: true }).click();
   const blocks = page.getByRole("region", { name: "Личные блоки календаря", exact: true });
   await blocks.getByLabel("Дата и время", { exact: true }).fill(`${date}T08:30`);
   await blocks.getByLabel("Длительность в минутах", { exact: true }).fill("60");
@@ -190,3 +191,45 @@ test("несколько учеников без группы и личная з
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+for (const role of ["teacher", "student", "parent"]) {
+  test(`Расписание · ${role} · доступ к записи только в специальной сборке @BR-065`, async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on("request", (request) => {
+      const path = new URL(request.url()).pathname;
+      if (
+        path.startsWith("/api/v1/") &&
+        /\/(?:availability|available-slots|bookings|time-options)(?:\/|$)/.test(path)
+      )
+        requests.push(path);
+    });
+    if (role === "teacher") {
+      await page.goto(origin + "/teacher");
+      await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toBeVisible();
+      await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(
+        0,
+      );
+      expect(requests).toEqual([]);
+    }
+    await page.goto(
+      origin + "/" + role + "/schedule" + (role === "teacher" ? "#teacher-availability" : ""),
+    );
+    await expect(
+      page.getByRole("heading", { name: "Расписание", exact: true }).first(),
+    ).toBeVisible();
+    if (role === "teacher") {
+      await page.getByText(/^Подробнее: личные блоки/).click();
+      await expect(page.getByLabel("Дата и время", { exact: true })).toBeVisible();
+    } else {
+      await expect(page.getByText("Подготовка к ЕГЭ", { exact: true }).first()).toBeVisible();
+    }
+    if (!selfBookingEnabled) {
+      await expect(
+        page.getByText(/Запись и удобные часы|Свободное время и запись|Опубликовать время/),
+      ).toHaveCount(0);
+      expect(requests).toEqual([]);
+    }
+  });
+}

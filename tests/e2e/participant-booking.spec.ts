@@ -1,4 +1,4 @@
-import { reveal } from "./navigation";
+import { selfBookingEnabled, personalBlocksTitle, reveal } from "./navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -34,7 +34,7 @@ function nextMonday() {
   return date.toISOString().slice(0, 10);
 }
 
-test("ученик записывается на опубликованный слот с согласованием @BR-005 @BR-007 @BR-098 @BR-065 @BR-066 @BR-067 @BR-068 @BR-045", async ({
+test("назначение занятия, доступность самозаписи и запрос отмены @BR-005 @BR-007 @BR-098 @BR-065 @BR-066 @BR-067 @BR-068 @BR-045", async ({
   browser,
   request,
   baseURL,
@@ -76,73 +76,100 @@ test("ученик записывается на опубликованный с
       student.getByRole("link", { name: new RegExp(teacherName) }),
     );
 
-    await teacher.goto("/teacher/schedule");
-    await reveal(
-      teacher,
-      "Подробнее: личные блоки и запись",
-      teacher.getByRole("region", { name: "Свободное время и запись" }),
-    );
-    const availability = teacher.getByRole("region", { name: "Свободное время и запись" });
-    await availability.getByRole("button", { name: "Опубликовать время" }).click();
-    const form = availability.getByRole("form", { name: "Публикация времени" });
-    await form.getByLabel("Начало", { exact: true }).fill(`${day}T14:00`);
-    await form.getByLabel("Конец", { exact: true }).fill(`${day}T15:00`);
-    await form.getByRole("button", { name: "Добавить интервал" }).click();
-    await form.getByLabel("Цена, ₽").fill("750");
-    await form.getByLabel("Режим записи").selectOption("approval");
-    await form.getByLabel("Все подключённые ученики").uncheck();
-    await form.getByLabel(studentName, { exact: true }).check();
-    await form.getByRole("button", { name: "Сохранить публикацию" }).click();
-    await expect(availability.getByText("Публикация сохранена.", { exact: true })).toBeVisible();
-    await expect(
-      availability.getByRole("article").filter({ hasText: "Активная публикация" }),
-    ).toContainText(studentName);
-
-    await student.getByRole("link", { name: "Расписание", exact: true }).click();
     const schedule = student.getByRole("region", { name: "Расписание" });
-    await schedule.getByRole("button", { name: "Следующая неделя" }).click();
-    await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
-    await expect(schedule.getByText("На этой неделе занятий нет.", { exact: true })).toBeVisible();
-    const slot = schedule.getByRole("button", { name: "Выбрать слот", exact: true });
-    await expect(slot).toHaveCount(1);
-    await slot.click();
-    await expect(schedule.getByText(/Записаться на .*14:00.*750/)).toBeVisible();
-    await schedule.getByRole("button", { name: "Подтвердить запись", exact: true }).click();
-    await expect(schedule.getByText("Ожидает решения", { exact: true }).first()).toBeVisible();
-    await expect(schedule.getByText("На этой неделе занятий нет.", { exact: true })).toBeVisible();
-    await expect(slot).toHaveCount(0);
+    if (selfBookingEnabled) {
+      await teacher.goto("/teacher/schedule");
+      await reveal(
+        teacher,
+        personalBlocksTitle,
+        teacher.getByRole("region", { name: "Свободное время и запись" }),
+      );
+      const availability = teacher.getByRole("region", { name: "Свободное время и запись" });
+      await availability.getByRole("button", { name: "Опубликовать время" }).click();
+      const form = availability.getByRole("form", { name: "Публикация времени" });
+      await form.getByLabel("Начало", { exact: true }).fill(`${day}T14:00`);
+      await form.getByLabel("Конец", { exact: true }).fill(`${day}T15:00`);
+      await form.getByRole("button", { name: "Добавить интервал" }).click();
+      await form.getByLabel("Цена, ₽").fill("750");
+      await form.getByLabel("Режим записи").selectOption("approval");
+      await form.getByLabel("Все подключённые ученики").uncheck();
+      await form.getByLabel(studentName, { exact: true }).check();
+      await form.getByRole("button", { name: "Сохранить публикацию" }).click();
+      await expect(availability.getByText("Публикация сохранена.", { exact: true })).toBeVisible();
+      await expect(
+        availability.getByRole("article").filter({ hasText: "Активная публикация" }),
+      ).toContainText(studentName);
 
-    await teacher.reload();
-    await reveal(
-      teacher,
-      "Подробнее: личные блоки и запись",
-      teacher.getByRole("region", { name: "Свободное время и запись" }),
-    );
-    const booking = availability
-      .getByRole("article")
-      .filter({ hasText: studentName })
-      .filter({ hasText: "Ожидает решения" });
-    await expect(booking).toBeVisible();
-    await booking.getByRole("button", { name: "Принять запись", exact: true }).click();
-    await expect(
-      availability
+      await student.getByRole("link", { name: "Расписание", exact: true }).click();
+      await schedule.getByRole("button", { name: "Следующая неделя" }).click();
+      await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
+      await expect(
+        schedule.getByText("На этой неделе занятий нет.", { exact: true }),
+      ).toBeVisible();
+      const slot = schedule.getByRole("button", { name: "Выбрать слот", exact: true });
+      await expect(slot).toHaveCount(1);
+      await slot.click();
+      await expect(schedule.getByText(/Записаться на .*14:00.*750/)).toBeVisible();
+      await schedule.getByRole("button", { name: "Подтвердить запись", exact: true }).click();
+      await expect(schedule.getByText("Ожидает решения", { exact: true }).first()).toBeVisible();
+      await expect(
+        schedule.getByText("На этой неделе занятий нет.", { exact: true }),
+      ).toBeVisible();
+      await expect(slot).toHaveCount(0);
+
+      await teacher.reload();
+      await reveal(
+        teacher,
+        personalBlocksTitle,
+        teacher.getByRole("region", { name: "Свободное время и запись" }),
+      );
+      const booking = availability
         .getByRole("article")
         .filter({ hasText: studentName })
-        .filter({ hasText: "Подтверждена" }),
-    ).toBeVisible();
+        .filter({ hasText: "Ожидает решения" });
+      await expect(booking).toBeVisible();
+      await booking.getByRole("button", { name: "Принять запись", exact: true }).click();
+      await expect(
+        availability
+          .getByRole("article")
+          .filter({ hasText: studentName })
+          .filter({ hasText: "Подтверждена" }),
+      ).toBeVisible();
 
-    await student.reload();
-    await expect(student.getByRole("region", { name: "Расписание" })).toBeVisible();
-    await schedule.getByRole("button", { name: "Следующая неделя" }).click();
+      await student.reload();
+      await expect(student.getByRole("region", { name: "Расписание" })).toBeVisible();
+      await schedule.getByRole("button", { name: "Следующая неделя" }).click();
+      await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
+      await expect(schedule.getByText(/14:00.*Запись подтверждена/)).toBeVisible();
+      await expect(slot).toHaveCount(0);
+    } else {
+      await teacher.goto("/teacher/schedule#teacher-availability");
+      await reveal(
+        teacher,
+        personalBlocksTitle,
+        teacher.getByLabel("Дата и время", { exact: true }),
+      );
+      await expect(teacher.getByRole("region", { name: "Свободное время и запись" })).toHaveCount(
+        0,
+      );
+      await teacher.getByRole("button", { name: "Урок", exact: true }).first().click();
+      const form = teacher.getByRole("dialog", { name: "Новый урок", exact: true });
+      await form.getByRole("combobox", { name: "Ученик", exact: true }).click();
+      await teacher.getByRole("option", { name: studentName, exact: true }).click();
+      await form.getByLabel("Стоимость урока, ₽").fill("750");
+      await form.getByLabel("Дата", { exact: true }).fill(day);
+      await form.getByLabel("Время", { exact: true }).fill("14:00");
+      await form.getByRole("button", { name: "Поставить урок", exact: true }).click();
+      await expect(form).toHaveCount(0);
+      await student.getByRole("link", { name: "Расписание", exact: true }).click();
+      await schedule.getByRole("button", { name: "Следующая неделя" }).click();
+      await expect(schedule.getByRole("button", { name: "Запись и удобные часы" })).toHaveCount(0);
+    }
     const lesson = schedule
       .getByRole("listitem")
       .filter({ hasText: /14:00/ })
       .filter({ hasText: "60 мин" });
     await expect(lesson).toContainText("Запланирован");
-    await schedule.getByRole("button", { name: "Запись и удобные часы", exact: true }).click();
-    await expect(schedule.getByText(/14:00.*Запись подтверждена/)).toBeVisible();
-    await expect(slot).toHaveCount(0);
-
     // Запрос отмены не меняет занятие до решения преподавателя.
     await lesson.getByRole("button", { name: "Запросы и серия" }).click();
     await lesson.getByLabel("Действие", { exact: true }).selectOption("cancel");

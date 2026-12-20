@@ -1,3 +1,4 @@
+import { selfBookingEnabled } from "../navigation";
 import { expect, test, type Page } from "@playwright/test";
 
 const fixedNow = new Date("2026-12-14T12:30:00Z");
@@ -125,26 +126,6 @@ async function fixture(page: Page) {
         /^\/lessons\/[^/]+\/history$/.test(path)
       )
         return reply(pageOf([]));
-      if (path === "/availability")
-        return reply(
-          pageOf([
-            {
-              id: "publication-a",
-              version: 1,
-              active: true,
-              lesson_id: null,
-              timezone: "UTC",
-              duration_minutes: 60,
-              step_minutes: 30,
-              break_minutes: 0,
-              price: { amount: "1900.00", currency: "RUB" },
-              mode: "approval",
-              windows: [],
-              audience: { all_connected: true, card_ids: [], group_ids: [] },
-            },
-          ]),
-        );
-      if (path === "/bookings") return reply(pageOf([]));
       if (path === "/assignments") return reply(pageOf([material]));
       if (path === "/assignment-tests") return reply(pageOf([]));
       if (path === "/groups") return reply(pageOf([group]));
@@ -287,8 +268,15 @@ for (const width of [1440, 390]) {
     await page.goto("/teacher");
     await expect(page.getByRole("heading", { name: "Сегодня в работе" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toContainText("осталось 2");
-    await expect(page.getByRole("link", { name: /Доступные часы/ })).toContainText("1");
+    await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Ждут проверки/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ожидают оплаты/ })).toBeVisible();
     await expect(page.getByText("Не состоялось", { exact: true })).toBeVisible();
+    await expect(page.getByText("Сейчас", { exact: true })).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath(`teacher-home-${width}.png`),
+      fullPage: true,
+    });
     const attention = page
       .locator("section")
       .filter({ has: page.getByRole("heading", { name: "Требует внимания", exact: true }) });
@@ -311,10 +299,10 @@ for (const width of [1440, 390]) {
     );
     expect(unexpected).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath(`overview-${width}.png`), fullPage: true });
-    await page.getByRole("link", { name: /Доступные часы/ }).click();
-    await expect(
-      page.getByRole("heading", { name: "Свободное время и запись", exact: true }),
-    ).toBeVisible();
+    await page.getByText("Подробнее: занятия без отметки", { exact: true }).click();
+    await expect(page.getByRole("region", { name: "Занятия без результата" })).toBeVisible();
+    await expect(page.getByText("Запись на занятия", { exact: true })).toHaveCount(0);
+    expect(unexpected).toEqual([]);
   });
   test(`назначение из занятия: снимок, исключения и повтор после отказа @BR-122 @BR-124 ${width}`, async ({
     page,
@@ -454,11 +442,19 @@ test("карточка ученика: ответственный и удобн�
     )!.body,
   ).toEqual({ account_id: "adult-b" });
   await dialog.getByRole("tab", { name: "Уроки", exact: true }).click();
-  await dialog.getByText("Подробнее: удобное время ученика", { exact: true }).click();
-  await expect(
-    dialog.getByRole("heading", { name: "Совпадения с вашими публикациями", exact: true }),
-  ).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Создать занятие", exact: true })).toBeVisible();
+  if (selfBookingEnabled) {
+    await dialog.getByText("Подробнее: удобное время ученика", { exact: true }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Совпадения с вашими публикациями", exact: true }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Создать занятие", exact: true }),
+    ).toBeVisible();
+  } else {
+    await expect(dialog.getByRole("button", { name: "Урок", exact: true })).toBeVisible();
+    await expect(dialog.getByText("Подробнее: удобное время ученика")).toHaveCount(0);
+    expect(calls.filter((item) => item.path.includes("/availability"))).toEqual([]);
+  }
   expect(unexpected).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("student-availability.png"), fullPage: true });
@@ -499,17 +495,23 @@ test("группы и серии: история, подготовка и вар
     .getByRole("group", { name: "Состояние", exact: true })
     .getByRole("button", { name: "Перенести", exact: true })
     .click();
-  await dialog.getByText("Подробнее: предложить время на выбор", { exact: true }).click();
-  await dialog.getByLabel("Вариант 1", { exact: true }).fill("2026-12-15T16:00");
-  await dialog.getByLabel("Вариант 2", { exact: true }).fill("2026-12-16T17:00");
-  await dialog.getByRole("button", { name: "Предложить время", exact: true }).click();
-  await expect(
-    dialog.getByRole("status").filter({ hasText: /Варианты опубликованы/ }),
-  ).toBeVisible();
-  expect(calls.find((item) => item.path.endsWith("/time-options"))!.body).toEqual({
-    expected_version: 1,
-    starts_at: ["2026-12-15T16:00:00Z", "2026-12-16T17:00:00Z"],
-  });
+  await expect(dialog.getByRole("button", { name: "Сохранить новое время" })).toBeEnabled();
+  if (selfBookingEnabled) {
+    await dialog.getByText("Подробнее: предложить время на выбор", { exact: true }).click();
+    await dialog.getByLabel("Вариант 1", { exact: true }).fill("2026-12-15T16:00");
+    await dialog.getByLabel("Вариант 2", { exact: true }).fill("2026-12-16T17:00");
+    await dialog.getByRole("button", { name: "Предложить время", exact: true }).click();
+    await expect(
+      dialog.getByRole("status").filter({ hasText: /Варианты опубликованы/ }),
+    ).toBeVisible();
+    expect(calls.find((item) => item.path.endsWith("/time-options"))!.body).toEqual({
+      expected_version: 1,
+      starts_at: ["2026-12-15T16:00:00Z", "2026-12-16T17:00:00Z"],
+    });
+  } else {
+    await expect(dialog.getByText("Подробнее: предложить время на выбор")).toHaveCount(0);
+    expect(calls.filter((item) => item.path.endsWith("/time-options"))).toEqual([]);
+  }
   expect(unexpected).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("series-options.png"), fullPage: true });

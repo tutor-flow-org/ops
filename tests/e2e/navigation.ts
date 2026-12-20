@@ -1,5 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+export const selfBookingEnabled = process.env.VITE_SELF_BOOKING === "1";
+export const personalBlocksTitle = selfBookingEnabled
+  ? "Подробнее: личные блоки и запись"
+  : "Подробнее: личные блоки";
+
 // Support the transition from standalone panels to the same panels inside a disclosure.
 export async function reveal(page: Page, title: string, target: Locator) {
   const details = page.getByText(title, { exact: true });
