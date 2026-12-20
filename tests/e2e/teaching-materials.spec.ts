@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { register } from "./register";
-import { assignmentShelf, reveal, studentPractice } from "./navigation";
+import { assignmentShelf, reveal, studentPractice, studentLibrary } from "./navigation";
 import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 
 async function setupTeacher(page: Page, request: APIRequestContext) {
@@ -122,6 +122,98 @@ test("преподаватель сохраняет материал, готов
   const details = page.getByRole("region", { name: "Детали работы" });
   await expect(details.getByText("Решите уравнение 2x = 8")).toBeVisible();
   await expect(details.getByText("Сколько будет 2 + 2?")).toBeVisible();
+});
+
+test("Материалы без сдачи, поиск, избранное и скачивание @BR-109 @BR-123 @BR-131", async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(90000);
+  const api = JSON.parse(
+    readFileSync(new URL("../../../backend/openapi.json", import.meta.url), "utf8"),
+  );
+  test.skip(
+    !api.components.schemas.StudentMaterialSummary || !studentLibrary,
+    "Нужны версии с библиотекой ученика",
+  );
+  await setupTeacher(page, request);
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Пригласить ученика", exact: true })
+    .click();
+  const link = page.getByLabel("Ссылка для приглашения", { exact: true });
+  await expect(link).toHaveValue(/\/invite#token=/);
+  const invite = await link.inputValue();
+  const title = "Словарь паронимов";
+  await page.goto("/teacher/tasks/mine?materials=1");
+  await page.getByRole("button", { name: "Новый материал", exact: true }).first().click();
+  await page.getByPlaceholder("Например, Уравнения с одной переменной").fill(title);
+  await page.getByLabel("Условие задания", { exact: true }).fill("Надеть пальто. Одеть ребёнка.");
+  const pdf = await page.pdf({ pageRanges: "1" });
+  await page
+    .getByRole("form", { name: "Новый учебный материал" })
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "pairs.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf,
+    });
+  await page.getByRole("button", { name: "Сохранить материал" }).click();
+  await page.getByRole("link", { name: "Отправить ученику" }).click();
+  const form = page.getByRole("form", { name: "Назначить работу" });
+  await form.getByLabel("Предмет для папки").fill("Русский язык");
+  await form.getByLabel("Иван Тестов", { exact: true }).check();
+  await expect(form.getByLabel(/Срок сдачи/)).toHaveCount(0);
+  await form.getByRole("button", { name: "Отправить материалы" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Материалы отправлены" })).toBeVisible();
+
+  const learner = await browser.newPage({ baseURL });
+  try {
+    await learner.goto(invite);
+    await register(learner, request, "lib-" + Date.now() + "@example.com", "Иван Тестов");
+    await expect(learner).toHaveURL(/\/student$/);
+    await learner.getByRole("link", { name: "Задания", exact: true }).click();
+    await expect(learner.getByRole("heading", { name: "Задания", exact: true })).toBeVisible();
+    await expect(learner.getByText(title)).toHaveCount(0);
+    await learner.getByRole("link", { name: "Материалы", exact: true }).click();
+    await learner.getByRole("button", { name: /Русский язык/ }).click();
+    const row = learner.getByRole("link", { name: /Словарь паронимов/ });
+    await expect(row).toContainText("Новое");
+    const search = learner.getByRole("searchbox");
+    await search.fill("геометрия");
+    await expect(learner.getByText("Ничего не нашлось")).toBeVisible();
+    await search.fill("ПАРОН");
+    await learner.getByRole("button", { name: /В избранное/ }).click();
+    await expect(learner.getByRole("button", { name: /Убрать из избранного/ })).toBeVisible();
+    await row.click();
+    await expect(learner.getByText("Надеть пальто. Одеть ребёнка.")).toBeVisible();
+    await learner.getByRole("button", { name: /Посмотреть PDF/ }).click();
+    await expect(
+      learner.getByRole("link", { name: /Открыть в отдельной вкладке/ }),
+    ).toHaveAttribute("href", /^blob:/);
+    await learner.getByRole("button", { name: /Закрыть просмотр/ }).click();
+    const download = learner.waitForEvent("download");
+    await learner.getByRole("button", { name: "Скачать pairs.pdf" }).click();
+    expect((await download).suggestedFilename()).toBe("pairs.pdf");
+    await learner.getByRole("link", { name: "К материалам" }).click();
+    await expect(search).toHaveValue("ПАРОН");
+    await expect(row).not.toContainText("Новое");
+    await learner.reload();
+    await learner.getByRole("tab", { name: /Избранное/ }).click();
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText("Новое");
+    await learner.setViewportSize({ width: 320, height: 740 });
+    await expect(row).toBeVisible();
+    expect(await learner.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await learner.getByRole("button", { name: /Убрать из избранного/ }).click();
+    await expect(learner.getByText("В избранном пока пусто")).toBeVisible();
+  } finally {
+    await learner.close();
+  }
 });
 
 test("ЕГЭ · подбор по запросу, повтор, черновик, печать, выдача и сдача @BR-110 @BR-131", async ({

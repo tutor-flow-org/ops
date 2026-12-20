@@ -2,6 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 
 // Пока CI собирает соседние репозитории из main, поддерживаем также клиент до появления флага.
+export const studentLibrary = existsSync(
+  new URL("../../../frontend/src/features/learner/materials/student-materials.tsx", import.meta.url),
+);
 export const studentPractice = existsSync(
   new URL("../../../frontend/src/features/learner/assignments/russian-practice.tsx", import.meta.url),
 );

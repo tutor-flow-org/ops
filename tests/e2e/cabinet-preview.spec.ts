@@ -2,6 +2,7 @@ import {
   studentNextStep,
   studentTimetable,
   studentPractice,
+  studentLibrary,
   assignmentShelf,
   legacyBooking,
   selfBookingEnabled,
@@ -614,7 +615,8 @@ test("разделитель шапки продолжает границу ме
           path.startsWith("/teacher") ||
           (studentNextStep && path === "/student") ||
           (studentTimetable && path === "/student/schedule") ||
-          (studentPractice && path === "/student/tasks")
+          (studentPractice && path === "/student/tasks") ||
+          (studentLibrary && path === "/student/materials")
         )
           expect(background, path).toMatchObject({
             color: "rgb(248, 249, 253)",
