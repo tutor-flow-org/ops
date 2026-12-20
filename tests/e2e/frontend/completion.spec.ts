@@ -107,6 +107,7 @@ async function fixture(page: Page) {
           duration_minutes: 60,
         });
       if (path === "/me/calendar-blocks") return reply([]);
+      if (path === "/lesson-receivables") return reply(pageOf([]));
       if (path === "/lesson-receivables/count") return reply({ count: 0 });
       if (path === "/work-reviews") return reply(pageOf([]));
       if (path === "/lessons") return reply(pageOf(lessons));
@@ -467,6 +468,89 @@ test("банк вопросов: создание, исправление, ко�
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("question-bank.png"), fullPage: true });
 });
+
+if (!legacyBooking) {
+  test("журнал репетитора, список с карточкой и мобильная навигация @BR-005 @BR-006 @BR-054", async ({
+    page,
+  }, testInfo) => {
+    const { unexpected } = await fixture(page);
+    await page.setViewportSize({ width: 1440, height: 950 });
+    await page.route("**/api/v1/lesson-receivables?*", (route) =>
+      route.fulfill({
+        json: { items: [{ card_id: "card-a", balance: "1900.00" }], next_after: null },
+      }),
+    );
+    await page.route("**/api/v1/works?*", (route) =>
+      route.fulfill({
+        json: {
+          items: [
+            {
+              id: "w1",
+              card_id: "card-a",
+              lesson_id: "held",
+              created_at: fixedNow.toISOString(),
+              title: "Квадратные уравнения",
+              progress: [
+                {
+                  title: "Алгебра",
+                  published_at: fixedNow.toISOString(),
+                  submitted_at: fixedNow.toISOString(),
+                  questions: [],
+                  points: 8,
+                  maximum_points: 10,
+                },
+              ],
+            },
+          ],
+          next_after: null,
+        },
+      }),
+    );
+    await page.goto("/teacher/students");
+    const table = page.getByRole("table", { name: "Журнал учеников" });
+    const student = page.getByRole("button", {
+      name: "Открыть карточку: Мария Соколова",
+      exact: true,
+    });
+    await expect(student).toHaveCSS("font-weight", "900");
+    const row = table.getByRole("row").filter({ has: student });
+    await expect(row).toContainText("8/10");
+    await expect(row).toContainText("80%");
+    await expect(row).toContainText(/−1\s?900/);
+    await page.getByRole("radio", { name: "Список", exact: true }).click();
+    await student.click();
+    const profile = page.getByRole("region", { name: "Карточка ученика", exact: true });
+    await expect(profile.getByRole("heading", { name: "Мария Соколова" })).toHaveCSS(
+      "font-weight",
+      "900",
+    );
+    await expect(profile.getByText("Ближайший урок")).toBeVisible();
+    await expect(profile.getByText("8/10")).toBeVisible();
+    await profile.getByRole("tab", { name: "Оплаты" }).click();
+    await expect(profile.getByText(/К оплате/)).toContainText(/1\s?900/);
+    await page.getByRole("searchbox").fill("петров");
+    await expect(student).toHaveCount(0);
+    await expect(profile.getByRole("heading", { name: "Иван Петров" })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "Список", exact: true })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(student.locator("strong")).toHaveCSS("font-weight", "900");
+    await page.getByRole("radio", { name: "Журнал", exact: true }).click();
+    await expect(student).toContainText("80%");
+    await page.screenshot({
+      path: testInfo.outputPath("student-journal-mobile.png"),
+      fullPage: true,
+    });
+    await student.click();
+    await expect(page.getByRole("dialog", { name: "Мария Соколова" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(student).toBeFocused();
+    expect(unexpected).toEqual([]);
+  });
+}
 
 test("карточка ученика: ответственный и удобное время @BR-033 @BR-070", async ({
   page,

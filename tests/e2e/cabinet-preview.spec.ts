@@ -80,11 +80,17 @@ test("локальный просмотр сохраняет профиль и �
   await page.goto(`${origin}/teacher/students`);
   await page.getByRole("button", { name: "Добавить ученика", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Добавить ученика", exact: true });
-  await dialog.getByRole("textbox").fill("Новый ученик в просмотре");
+  await dialog.getByRole("textbox", { name: "Имя", exact: true }).fill("Новый ученик в просмотре");
+  if (!legacyBooking)
+    await dialog.getByRole("textbox", { name: "Личная заметка" }).fill("Повторить дроби");
   await dialog.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Новый ученик в просмотре", exact: true }),
   ).toBeVisible();
+  if (!legacyBooking)
+    await expect(
+      page.getByRole("dialog").getByText("Повторить дроби", { exact: true }),
+    ).toBeVisible();
   await page.goto(`${origin}/teacher/students`);
   await expect(page.getByText("Новый ученик в просмотре", { exact: true }).first()).toBeVisible();
 });
