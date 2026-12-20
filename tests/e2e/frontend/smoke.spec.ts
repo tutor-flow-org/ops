@@ -58,11 +58,13 @@ test("live mock smoke: создание материала UC-011 и загру�
   });
   await page.goto("/teacher/tasks/bank");
   await expect(page.getByRole("heading", { name: "Задания", level: 1, exact: true })).toBeVisible();
-  const bank = page.getByRole("heading", { name: "Общий банк пока пуст" });
+  const bank = page.getByRole("heading", {
+    name: /^(Общий банк пока пуст|Выберите номер задания)$/,
+  });
   const empty = page.getByRole("heading", { name: "Пока нет материалов" });
   await expect(bank.or(empty)).toBeVisible();
   if (await bank.isVisible()) {
-    await page.getByRole("tab", { name: "Мои задания", exact: true }).click();
+    await page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ }).click();
     await reveal(page, "Мои материалы и коллекции", empty);
   }
   await expect(empty).toBeVisible();

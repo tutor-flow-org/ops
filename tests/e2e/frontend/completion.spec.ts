@@ -426,7 +426,7 @@ test("банк вопросов: создание, исправление, ко�
   await page.setViewportSize({ width: 390, height: 1000 });
   const { calls, unexpected } = await fixture(page);
   await page.goto("/teacher/tasks/tests");
-  const mine = page.getByRole("tab", { name: "Мои задания", exact: true });
+  const mine = page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ });
   const previous = page.getByText("Подробнее: банк отдельных вопросов", { exact: true });
   await expect(mine.or(previous)).toBeVisible();
   if (await mine.isVisible()) {

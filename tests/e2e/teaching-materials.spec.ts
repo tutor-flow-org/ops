@@ -1,10 +1,7 @@
 import { reveal } from "./navigation";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 
-test("преподаватель сохраняет материал, готовит тест и назначает работу без аккаунта ученика @BR-101 @BR-102 @BR-110 @BR-116 @BR-123 @BR-126", async ({
-  page,
-  request,
-}) => {
+async function setupTeacher(page: Page, request: APIRequestContext) {
   const email = `materials-${Date.now()}@example.com`;
   await page.goto("/");
   await page.getByLabel("Почта", { exact: true }).fill(email);
@@ -35,6 +32,14 @@ test("преподаватель сохраняет материал, готов
   await dialog.getByLabel("Имя", { exact: true }).fill("Иван Тестов");
   await dialog.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(page.getByText("Иван Тестов", { exact: true }).first()).toBeVisible();
+}
+
+test("преподаватель сохраняет материал, готовит тест и назначает работу без аккаунта ученика @BR-101 @BR-102 @BR-110 @BR-116 @BR-123 @BR-126", async ({
+  page,
+  request,
+}) => {
+  await setupTeacher(page, request);
+  const dialog = page.getByRole("dialog");
   await page.goto("/teacher/tasks/mine");
   const library = page.getByText("Мои материалы и коллекции", { exact: true });
   await reveal(
@@ -59,7 +64,10 @@ test("преподаватель сохраняет материал, готов
   expect((await download).suggestedFilename()).toBe("condition.txt");
   // В CI соседний frontend может быть как до, так и после объединения конструктора.
   if (combined) {
-    await page.getByRole("tab", { name: "Собрать", exact: true }).click();
+    await page
+      .getByRole("tab", { name: "Собрать", exact: true })
+      .or(page.getByRole("button", { name: "Создать", exact: true }))
+      .click();
   } else {
     await reveal(
       page,
@@ -85,7 +93,7 @@ test("преподаватель сохраняет материал, готов
     await editor.getByRole("button", { name: "PDF", exact: true }).click();
     await expect(dialog.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
     await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
-    await page.getByRole("tab", { name: "Мои задания", exact: true }).click();
+    await page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ }).click();
   } else {
     await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
     await expect(editor.getByText("Тест сохранён и готов к назначению.")).toBeVisible();
@@ -107,4 +115,77 @@ test("преподаватель сохраняет материал, готов
   const details = page.getByRole("region", { name: "Детали работы" });
   await expect(details.getByText("Решите уравнение 2x = 8")).toBeVisible();
   await expect(details.getByText("Сколько будет 2 + 2?")).toBeVisible();
+});
+
+test("ЕГЭ · подбор по запросу, повтор, черновик, печать и история выдачи @BR-110", async ({
+  page,
+  request,
+}) => {
+  await setupTeacher(page, request);
+  const calls: string[] = [];
+  let failed = false;
+  await page.route("**/api/v1/assignment-exams/russian?*", async (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const key = params.get("number") + "-" + params.get("page");
+    calls.push(key);
+    if (key === "6-0" && !failed) {
+      failed = true;
+      return route.fulfill({ status: 503, json: { code: "exam_unavailable" } });
+    }
+    const one = { code: "ABC123", text: "Первое условие" };
+    const two = { code: "DEF456", text: "Второе условие" };
+    return route.fulfill({
+      json:
+        key === "5-0"
+          ? { items: [one], next_page: 1 }
+          : { items: key === "5-1" ? [one, two] : [two], next_page: null },
+    });
+  });
+  await page.goto("/teacher/tasks/bank");
+  const first = page.getByRole("button", { name: "Номер 5 · Паронимы" });
+  // При независимой проверке ops подключается frontend из main.
+  const legacy = page.getByRole("heading", { name: "Общий банк пока пуст" });
+  await expect(first.or(legacy)).toBeVisible();
+  expect(calls).toEqual([]);
+  if (await legacy.isVisible()) {
+    await page.getByRole("button", { name: "К моим материалам" }).click();
+    await expect(page.getByRole("region", { name: "Черновик задания" })).toBeVisible();
+    return;
+  }
+  await first.click();
+  await page.getByRole("button", { name: "Добавить ABC123" }).click();
+  await page.getByRole("button", { name: "Загрузить ещё" }).click();
+  await expect(page.getByText("Второе условие")).toBeVisible();
+  await expect(page.getByRole("article").filter({ hasText: "Первое условие" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Номер 6 · Лексические ошибки" }).click();
+  await expect(page.getByText(/Не удалось загрузить задания ФИПИ/)).toBeVisible();
+  await page.getByRole("button", { name: "Повторить", exact: true }).click();
+  await expect(page.getByText("Второе условие")).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Для кого", exact: true })
+    .selectOption({ label: "Иван Тестов" });
+  await page.getByRole("button", { name: "Добавить DEF456" }).click();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(
+    page.getByLabel("Состав черновика").getByText("Сохранено", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.locator("body").evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBeTruthy();
+  await page.getByRole("button", { name: "Собрать работу" }).click();
+  const editor = page.getByRole("region", { name: "Черновик задания" });
+  await expect(editor.getByText("Первое условие")).toBeVisible();
+  await expect(editor.getByText("Второе условие")).toBeVisible();
+  await editor.getByRole("button", { name: "PDF", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Первое условие")).toBeVisible();
+  await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
+  await editor.getByRole("button", { name: "Назначить", exact: true }).click();
+  await expect(dialog.getByLabel("Иван Тестов", { exact: true })).toBeChecked();
+  await dialog.getByRole("button", { name: "Назначить", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("tab", { name: "Банк", exact: true }).click();
+  await expect(page.getByText("Уже выдавали")).toBeVisible();
+  await page.getByLabel("Без ранее выданных").check();
+  await expect(page.getByText(/все задания уже выдавались/)).toBeVisible();
 });
