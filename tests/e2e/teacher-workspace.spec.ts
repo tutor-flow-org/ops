@@ -46,7 +46,12 @@ test("преподаватель регистрируется, настраив�
   await page.getByLabel("Дата и время", { exact: true }).fill("2026-12-01T10:00");
   await page.getByRole("button", { name: "Добавить личный блок" }).click();
   const blocks = page.getByRole("list", { name: "Созданные блоки" });
-  await expect(blocks.locator("time")).toHaveAttribute("datetime", "2026-12-01T03:00:00Z");
+  // Сервер может вернуть тот же момент в UTC или с локальным смещением.
+  const expectBlockStart = () =>
+    expect
+      .poll(async () => Date.parse((await blocks.locator("time").getAttribute("datetime")) ?? ""))
+      .toBe(Date.parse("2026-12-01T03:00:00Z"));
+  await expectBlockStart();
   await expect(blocks.locator("time")).toContainText("10:00");
   await expect(blocks).toContainText(/Красноярск|Asia\/Krasnoyarsk/);
   const second = await page.context().newPage();
@@ -81,7 +86,7 @@ test("преподаватель регистрируется, настраив�
   await expect(page.getByRole("button", { name: "Аккаунт: Анна Смирнова" })).toBeVisible();
   await page.goto("/teacher/schedule");
   await reveal(page, personalBlocksTitle, page.getByLabel("Дата и время", { exact: true }));
-  await expect(blocks.locator("time")).toHaveAttribute("datetime", "2026-12-01T03:00:00Z");
+  await expectBlockStart();
   await page.getByRole("button", { name: "Изменить блок" }).click();
   await expect(page.getByLabel("Дата и время", { exact: true })).toHaveValue("2026-12-01T03:00");
   await page.getByLabel("Длительность в минутах").fill("75");

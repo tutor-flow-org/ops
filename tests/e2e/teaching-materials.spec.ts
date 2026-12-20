@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { reveal } from "./navigation";
 import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 
@@ -184,8 +185,20 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
   await expect(dialog.getByLabel("Иван Тестов", { exact: true })).toBeChecked();
   await dialog.getByRole("button", { name: "Назначить", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  await page.getByRole("tab", { name: "Банк", exact: true }).click();
-  await expect(page.getByText("Уже выдавали")).toBeVisible();
-  await page.getByLabel("Без ранее выданных").check();
-  await expect(page.getByText(/все задания уже выдавались/)).toBeVisible();
+  // В CI клиента сервер из main может ещё не передавать коды в истории.
+  const api = JSON.parse(
+    readFileSync(new URL("../../../backend/openapi.json", import.meta.url), "utf8"),
+  );
+  if (api.paths["/api/v1/assignment-exams/russian"]) {
+    await page.getByRole("tab", { name: "Банк", exact: true }).click();
+    await expect(page.getByText("Уже выдавали")).toBeVisible();
+    await page.getByLabel("Без ранее выданных").check();
+    await expect(page.getByText(/все задания уже выдавались/)).toBeVisible();
+  }
+  await page.getByRole("tab", { name: "Выдано", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Русский язык · Практика ЕГЭ" })).toBeVisible();
+  await page.getByRole("link", { name: "Открыть", exact: true }).click();
+  const details = page.getByRole("region", { name: "Детали работы" });
+  await expect(details.getByText("Первое условие")).toBeVisible();
+  await expect(details.getByText("Второе условие")).toBeVisible();
 });
