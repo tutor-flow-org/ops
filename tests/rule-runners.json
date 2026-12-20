@@ -393,6 +393,7 @@
     "pytest": 1
   },
   "BR-131": {
+    "playwright": 2,
     "pytest": 1
   },
   "BR-132": {
@@ -408,7 +409,7 @@
     "playwright": 1
   },
   "BR-143": {
-    "playwright": 1
+    "playwright": 2
   },
   "BR-144": {
     "playwright": 1

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { assignmentShelf, reveal } from "./navigation";
+import { register } from "./register";
+import { assignmentShelf, reveal, studentPractice } from "./navigation";
 import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 
 async function setupTeacher(page: Page, request: APIRequestContext) {
@@ -123,11 +124,24 @@ test("преподаватель сохраняет материал, готов
   await expect(details.getByText("Сколько будет 2 + 2?")).toBeVisible();
 });
 
-test("ЕГЭ · подбор по запросу, повтор, черновик, печать и история выдачи @BR-110", async ({
+test("ЕГЭ · подбор по запросу, повтор, черновик, печать, выдача и сдача @BR-110 @BR-131", async ({
   page,
   request,
+  browser,
+  baseURL,
 }) => {
+  test.setTimeout(90000);
   await setupTeacher(page, request);
+  let invite = "";
+  if (studentPractice) {
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Пригласить ученика", exact: true })
+      .click();
+    const link = page.getByLabel("Ссылка для приглашения", { exact: true });
+    await expect(link).toHaveValue(/\/invite#token=/);
+    invite = await link.inputValue();
+  }
   const calls: string[] = [];
   let failed = false;
   await page.route("**/api/v1/assignment-exams/russian?*", async (route) => {
@@ -213,4 +227,28 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
   const details = page.getByRole("region", { name: "Детали работы" });
   await expect(details.getByText("Первое условие")).toBeVisible();
   await expect(details.getByText("Второе условие")).toBeVisible();
+  if (!invite || !api.components.schemas.QuestionPreview?.properties.exam_number) return;
+  const learner = await browser.newPage({ baseURL });
+  try {
+    await learner.goto(invite);
+    await register(learner, request, "ege-" + Date.now() + "@example.com", "Иван Тестов");
+    await expect(learner).toHaveURL(/\/student$/);
+    await learner.goto("/student/tasks");
+    await learner.getByRole("link", { name: "К тесту", exact: true }).click();
+    await learner.getByRole("button", { name: "Начать тест" }).click();
+    await expect(learner.getByRole("heading", { name: "№ 5 Паронимы" })).toBeVisible();
+    await learner.getByRole("textbox").fill("надеть");
+    await learner.getByRole("link", { name: "К заданиям" }).click();
+    await expect(learner.getByText("Ответов 1 из 2")).toBeVisible();
+    await learner.getByRole("link", { name: "Продолжить" }).click();
+    await expect(learner.getByRole("textbox")).toHaveValue("надеть");
+    await learner.getByRole("button", { name: "Дальше" }).click();
+    await expect(learner.getByText("Второе условие")).toBeVisible();
+    await learner.getByRole("textbox").fill("слово");
+    await learner.getByRole("button", { name: "Сдать тест", exact: true }).click();
+    await learner.getByRole("button", { name: "Подтвердить сдачу" }).click();
+    await expect(learner.getByText(/Результат появится/)).toBeVisible();
+  } finally {
+    await learner.close();
+  }
 });
