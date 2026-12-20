@@ -7,7 +7,7 @@ test("подключения ученика: подтверждение откл
     id: "card-1",
     teacher_id: "teacher-1",
     name: "Тестовый ученик",
-    notes: "Личная заметка",
+    notes: "Личная заметка об ученике",
     archived: false,
     account_id: "student-1" as string | null,
   };
@@ -42,7 +42,7 @@ test("подключения ученика: подтверждение откл
         return reply([{ account_id: "adult-account", display_name: "Взрослый" }]);
       if (path === "/students/cards/card-1/adult-invitations")
         return reply([{ id: invitationId, expires_at: "2099-01-01T00:00:00Z", welcome: null }]);
-      if (["/lessons", "/works", "/groups"].includes(path))
+      if (["/lessons", "/works", "/groups", "/lesson-receivables"].includes(path))
         return reply({ items: [], next_after: null });
     }
     if (method === "DELETE" && path === "/students/cards/card-1/connection") {
@@ -92,7 +92,7 @@ test("подключения ученика: подтверждение откл
   await expect(
     profile.getByRole("button", { name: "Пригласить ученика", exact: true }),
   ).toBeVisible();
-  await expect(profile.getByText("Личная заметка", { exact: true })).toBeVisible();
+  await expect(profile.getByText("Личная заметка об ученике", { exact: true })).toBeVisible();
   await profile.getByText("Приветствие для нового приглашения", { exact: true }).click();
   const welcome = profile.getByLabel("Приветственное сообщение", { exact: false });
   await welcome.fill("Добро пожаловать на занятия!");
@@ -120,11 +120,11 @@ test("подключения ученика: подтверждение откл
     "/students/cards/card-1/connection",
     "/students/cards/card-1/connection",
   ]);
-  expect(card.notes).toBe("Личная заметка");
+  expect(card.notes).toBe("Личная заметка об ученике");
   expect(unexpected).toEqual([]);
   expect(errors).toEqual([]);
   expect(await profile.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await profile.screenshot({path:testInfo.outputPath("connections-mobile.png")});
+  await profile.screenshot({ path: testInfo.outputPath("connections-mobile.png") });
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", { name: "Открыть карточку: Тестовый ученик", exact: true }),

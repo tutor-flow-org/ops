@@ -13,5 +13,13 @@ test("demo smoke: обзор, ученики, расписание, банк", a
     await expect(page.getByRole("heading", { name: heading, level: 1, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("heading", { name: "Банк заданий", exact: true })).toBeVisible();
+  await page.goto("/student");
+  await expect(page.getByRole("heading", { name: /^Привет,/ })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(page.getByRole("heading", { name: "План подготовки" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Все занятия" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   expect(errors).toEqual([]);
 });
