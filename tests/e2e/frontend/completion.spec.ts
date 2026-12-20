@@ -1,4 +1,4 @@
-import { assignmentShelf, legacyBooking, selfBookingEnabled } from "../navigation";
+import { selfBookingEnabled } from "../navigation";
 import { expect, test, type Page } from "@playwright/test";
 
 const fixedNow = new Date("2026-12-14T12:30:00Z");
@@ -127,28 +127,6 @@ async function fixture(page: Page) {
         /^\/lessons\/[^/]+\/history$/.test(path)
       )
         return reply(pageOf([]));
-      if (legacyBooking) {
-        if (path === "/availability")
-          return reply(
-            pageOf([
-              {
-                id: "publication-a",
-                version: 1,
-                active: true,
-                lesson_id: null,
-                timezone: "UTC",
-                duration_minutes: 60,
-                step_minutes: 30,
-                break_minutes: 0,
-                price: { amount: "1900.00", currency: "RUB" },
-                mode: "approval",
-                windows: [],
-                audience: { all_connected: true, card_ids: [], group_ids: [] },
-              },
-            ]),
-          );
-        if (path === "/bookings") return reply(pageOf([]));
-      }
       if (path === "/assignments") return reply(pageOf([material]));
       if (path === "/assignment-tests") return reply(pageOf([]));
       if (path === "/groups") return reply(pageOf([group]));
@@ -292,17 +270,13 @@ for (const width of [1440, 390]) {
     await expect(page.getByRole("heading", { name: "Сегодня в работе" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toContainText("осталось 2");
     await expect(page.getByText("Не состоялось", { exact: true })).toBeVisible();
-    if (legacyBooking) {
-      await expect(page.getByRole("link", { name: /Доступные часы/ })).toContainText("1");
-    } else {
-      await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(
-        0,
-      );
-      await expect(page.getByRole("link", { name: /Ждут проверки/ })).toBeVisible();
-      await expect(page.getByRole("link", { name: /Ожидают оплаты/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole("link", { name: /Ждут проверки/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Ожидают оплаты/ })).toBeVisible();
 
-      await expect(page.getByText("Сейчас", { exact: true })).toBeVisible();
-    }
+    await expect(page.getByText("Сейчас", { exact: true })).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath(`teacher-home-${width}.png`),
       fullPage: true,
@@ -316,9 +290,7 @@ for (const width of [1440, 390]) {
       .click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("form", { name: "Результат занятия" })).toBeVisible();
-    if (legacyBooking)
-      await dialog.getByRole("combobox", { name: /^Итог/ }).selectOption("no_show");
-    else await dialog.getByRole("radio", { name: "Не состоялось", exact: true }).check();
+    await dialog.getByRole("radio", { name: "Не состоялось", exact: true }).check();
     await dialog.getByRole("button", { name: "Сохранить результат", exact: true }).click();
     await expect
       .poll(() => calls.filter((item) => item.path === "/lessons/live/completion").length)
@@ -331,16 +303,9 @@ for (const width of [1440, 390]) {
     );
     expect(unexpected).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath(`overview-${width}.png`), fullPage: true });
-    if (legacyBooking) {
-      await page.getByRole("link", { name: /Доступные часы/ }).click();
-      await expect(
-        page.getByRole("heading", { name: "Свободное время и запись", exact: true }),
-      ).toBeVisible();
-    } else {
-      await page.getByText("Подробнее: занятия без отметки", { exact: true }).click();
-      await expect(page.getByRole("region", { name: "Занятия без результата" })).toBeVisible();
-      await expect(page.getByText("Запись на занятия", { exact: true })).toHaveCount(0);
-    }
+    await page.getByText("Подробнее: занятия без отметки", { exact: true }).click();
+    await expect(page.getByRole("region", { name: "Занятия без результата" })).toBeVisible();
+    await expect(page.getByText("Запись на занятия", { exact: true })).toHaveCount(0);
     expect(unexpected).toEqual([]);
   });
   test(`назначение из занятия: снимок, исключения и повтор после отказа @BR-122 @BR-124 ${width}`, async ({
@@ -400,23 +365,21 @@ for (const width of [1440, 390]) {
       true,
     );
     await page.screenshot({ path: testInfo.outputPath(`work-${width}.png`), fullPage: true });
-    if (!legacyBooking) {
-      await page.goto("/teacher");
-      await page
-        .getByRole("button", { name: `Открыть урок: ${cards[0]!.name}, 12:00`, exact: true })
-        .click();
-      const lesson = page.getByRole("dialog");
-      const request = page.waitForRequest(
-        (req) =>
-          new URL(req.url()).pathname === "/api/v1/works" &&
-          new URL(req.url()).searchParams.get("lesson_id") === "live",
-      );
-      await lesson.getByText("Материалы", { exact: true }).click();
-      await request;
-      await lesson.locator("summary").filter({ hasText: cards[0]!.name }).click();
-      await expect(lesson.getByText("Условия учебной работы")).toBeVisible();
-      expect(unexpected).toEqual([]);
-    }
+    await page.goto("/teacher");
+    await page
+      .getByRole("button", { name: `Открыть урок: ${cards[0]!.name}, 12:00`, exact: true })
+      .click();
+    const lesson = page.getByRole("dialog");
+    const request = page.waitForRequest(
+      (req) =>
+        new URL(req.url()).pathname === "/api/v1/works" &&
+        new URL(req.url()).searchParams.get("lesson_id") === "live",
+    );
+    await lesson.getByText("Материалы", { exact: true }).click();
+    await request;
+    await lesson.locator("summary").filter({ hasText: cards[0]!.name }).click();
+    await expect(lesson.getByText("Условия учебной работы")).toBeVisible();
+    expect(unexpected).toEqual([]);
   });
 }
 
@@ -426,17 +389,8 @@ test("банк вопросов: создание, исправление, ко�
   await page.setViewportSize({ width: 390, height: 1000 });
   const { calls, unexpected } = await fixture(page);
   await page.goto("/teacher/tasks/tests");
-  const mine = page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ });
-  const previous = page.getByText("Подробнее: банк отдельных вопросов", { exact: true });
-  await expect(mine.or(previous)).toBeVisible();
-  if (await mine.isVisible()) {
-    if (assignmentShelf)
-      await page.getByRole("link", { name: "Мои материалы", exact: true }).click();
-    else await mine.click();
-    await page.getByText("Личный банк вопросов", { exact: true }).click();
-  } else {
-    await previous.click();
-  }
+  await page.getByRole("link", { name: "Мои материалы", exact: true }).click();
+  await page.getByText("Личный банк вопросов", { exact: true }).click();
   await page.getByRole("button", { name: "Создать вопрос", exact: true }).click();
   await page.getByLabel("Название вопроса", { exact: true }).fill("Квадратные уравнения");
   await page.getByLabel("Условие", { exact: true }).fill("Решите уравнение x² = 4.");
@@ -471,88 +425,86 @@ test("банк вопросов: создание, исправление, ко�
   await page.screenshot({ path: testInfo.outputPath("question-bank.png"), fullPage: true });
 });
 
-if (!legacyBooking) {
-  test("журнал репетитора, список с карточкой и мобильная навигация @BR-005 @BR-006 @BR-054", async ({
-    page,
-  }, testInfo) => {
-    const { unexpected } = await fixture(page);
-    await page.setViewportSize({ width: 1440, height: 950 });
-    await page.route("**/api/v1/lesson-receivables?*", (route) =>
-      route.fulfill({
-        json: { items: [{ card_id: "card-a", balance: "1900.00" }], next_after: null },
-      }),
-    );
-    await page.route("**/api/v1/works?*", (route) =>
-      route.fulfill({
-        json: {
-          items: [
-            {
-              id: "w1",
-              card_id: "card-a",
-              lesson_id: "held",
-              created_at: fixedNow.toISOString(),
-              title: "Квадратные уравнения",
-              progress: [
-                {
-                  title: "Алгебра",
-                  published_at: fixedNow.toISOString(),
-                  submitted_at: fixedNow.toISOString(),
-                  questions: [],
-                  points: 8,
-                  maximum_points: 10,
-                },
-              ],
-            },
-          ],
-          next_after: null,
-        },
-      }),
-    );
-    await page.goto("/teacher/students");
-    const table = page.getByRole("table", { name: "Журнал учеников" });
-    const student = page.getByRole("button", {
-      name: "Открыть карточку: Мария Соколова",
-      exact: true,
-    });
-    await expect(student).toHaveCSS("font-weight", "900");
-    const row = table.getByRole("row").filter({ has: student });
-    await expect(row).toContainText("8/10");
-    await expect(row).toContainText("80%");
-    await expect(row).toContainText(/−1\s?900/);
-    await page.getByRole("radio", { name: "Список", exact: true }).click();
-    await student.click();
-    const profile = page.getByRole("region", { name: "Карточка ученика", exact: true });
-    await expect(profile.getByRole("heading", { name: "Мария Соколова" })).toHaveCSS(
-      "font-weight",
-      "900",
-    );
-    await expect(profile.getByText("Ближайший урок")).toBeVisible();
-    await expect(profile.getByText("8/10")).toBeVisible();
-    await profile.getByRole("tab", { name: "Оплаты" }).click();
-    await expect(profile.getByText(/К оплате/)).toContainText(/1\s?900/);
-    await page.getByRole("searchbox").fill("петров");
-    await expect(student).toHaveCount(0);
-    await expect(profile.getByRole("heading", { name: "Иван Петров" })).toBeVisible();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload();
-    await expect(page.getByRole("radio", { name: "Список", exact: true })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    await expect(student.locator("strong")).toHaveCSS("font-weight", "900");
-    await page.getByRole("radio", { name: "Журнал", exact: true }).click();
-    await expect(student).toContainText("80%");
-    await page.screenshot({
-      path: testInfo.outputPath("student-journal-mobile.png"),
-      fullPage: true,
-    });
-    await student.click();
-    await expect(page.getByRole("dialog", { name: "Мария Соколова" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(student).toBeFocused();
-    expect(unexpected).toEqual([]);
+test("журнал репетитора, список с карточкой и мобильная навигация @BR-005 @BR-006 @BR-054", async ({
+  page,
+}, testInfo) => {
+  const { unexpected } = await fixture(page);
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.route("**/api/v1/lesson-receivables?*", (route) =>
+    route.fulfill({
+      json: { items: [{ card_id: "card-a", balance: "1900.00" }], next_after: null },
+    }),
+  );
+  await page.route("**/api/v1/works?*", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            id: "w1",
+            card_id: "card-a",
+            lesson_id: "held",
+            created_at: fixedNow.toISOString(),
+            title: "Квадратные уравнения",
+            progress: [
+              {
+                title: "Алгебра",
+                published_at: fixedNow.toISOString(),
+                submitted_at: fixedNow.toISOString(),
+                questions: [],
+                points: 8,
+                maximum_points: 10,
+              },
+            ],
+          },
+        ],
+        next_after: null,
+      },
+    }),
+  );
+  await page.goto("/teacher/students");
+  const table = page.getByRole("table", { name: "Журнал учеников" });
+  const student = page.getByRole("button", {
+    name: "Открыть карточку: Мария Соколова",
+    exact: true,
   });
-}
+  await expect(student).toHaveCSS("font-weight", "900");
+  const row = table.getByRole("row").filter({ has: student });
+  await expect(row).toContainText("8/10");
+  await expect(row).toContainText("80%");
+  await expect(row).toContainText(/−1\s?900/);
+  await page.getByRole("radio", { name: "Список", exact: true }).click();
+  await student.click();
+  const profile = page.getByRole("region", { name: "Карточка ученика", exact: true });
+  await expect(profile.getByRole("heading", { name: "Мария Соколова" })).toHaveCSS(
+    "font-weight",
+    "900",
+  );
+  await expect(profile.getByText("Ближайший урок")).toBeVisible();
+  await expect(profile.getByText("8/10")).toBeVisible();
+  await profile.getByRole("tab", { name: "Оплаты" }).click();
+  await expect(profile.getByText(/К оплате/)).toContainText(/1\s?900/);
+  await page.getByRole("searchbox").fill("петров");
+  await expect(student).toHaveCount(0);
+  await expect(profile.getByRole("heading", { name: "Иван Петров" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Список", exact: true })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(student.locator("strong")).toHaveCSS("font-weight", "900");
+  await page.getByRole("radio", { name: "Журнал", exact: true }).click();
+  await expect(student).toContainText("80%");
+  await page.screenshot({
+    path: testInfo.outputPath("student-journal-mobile.png"),
+    fullPage: true,
+  });
+  await student.click();
+  await expect(page.getByRole("dialog", { name: "Мария Соколова" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(student).toBeFocused();
+  expect(unexpected).toEqual([]);
+});
 
 test("карточка ученика: ответственный и удобное время @BR-033 @BR-070", async ({
   page,
@@ -611,7 +563,7 @@ test("группы и серии: история, подготовка и вар
   await page.getByText("Подробнее: занятия группы", { exact: true }).click();
   await expect(
     page.getByRole("heading", {
-      name: assignmentShelf ? "Занятия группы за две недели" : "Занятия группы · две недели",
+      name: "Занятия группы за две недели",
       exact: true,
     }),
   ).toBeVisible();

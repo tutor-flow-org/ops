@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
 import { register } from "./register";
-import { assignmentShelf, reveal, studentPractice, studentLibrary } from "./navigation";
+import { reveal } from "./navigation";
 import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 
 async function setupTeacher(page: Page, request: APIRequestContext) {
@@ -42,14 +41,12 @@ test("преподаватель сохраняет материал, готов
 }) => {
   await setupTeacher(page, request);
   const dialog = page.getByRole("dialog");
-  await page.goto(assignmentShelf ? "/teacher/tasks/mine?materials=1" : "/teacher/tasks/mine");
-  const library = page.getByText("Мои материалы и коллекции", { exact: true });
+  await page.goto("/teacher/tasks/mine?materials=1");
   await reveal(
     page,
     "Мои материалы и коллекции",
     page.getByRole("button", { name: "Новый материал", exact: true }).first(),
   );
-  const combined = assignmentShelf || (await library.isVisible());
   await page.getByRole("button", { name: "Новый материал", exact: true }).first().click();
   await page.getByPlaceholder("Например, Уравнения с одной переменной").fill("Материал E2E");
   await page.getByLabel("Условие задания", { exact: true }).fill("Решите уравнение 2x = 8");
@@ -65,26 +62,11 @@ test("преподаватель сохраняет материал, готов
   await page.getByRole("button", { name: "condition.txt" }).click();
   expect((await download).suggestedFilename()).toBe("condition.txt");
   // В CI соседний frontend может быть как до, так и после объединения конструктора.
-  if (assignmentShelf) {
-    await page.getByRole("tab", { name: "Выдано" }).click();
-    await page.getByRole("link", { name: "Создать", exact: true }).click();
-    await page.getByRole("button", { name: /Вручную/ }).click();
-  } else if (combined) {
-    await page
-      .getByRole("tab", { name: "Собрать", exact: true })
-      .or(page.getByRole("button", { name: "Создать", exact: true }))
-      .click();
-  } else {
-    await reveal(
-      page,
-      "Подробнее: тесты и выданные работы",
-      page.getByRole("link", { name: "Интерактивные тесты", exact: true }),
-    );
-    await page.getByRole("link", { name: "Интерактивные тесты", exact: true }).click();
-    await page.getByRole("button", { name: "Новый тест" }).click();
-  }
+  await page.getByRole("tab", { name: "Выдано" }).click();
+  await page.getByRole("link", { name: "Создать", exact: true }).click();
+  await page.getByRole("button", { name: /Вручную/ }).click();
   const editor = page.getByRole("region", {
-    name: combined ? "Черновик задания" : "Редактор теста",
+    name: "Черновик задания",
   });
   await editor.getByLabel("Название", { exact: true }).fill("Тест E2E");
   await editor.getByRole("button", { name: "Новый вопрос" }).click();
@@ -93,21 +75,13 @@ test("преподаватель сохраняет материал, готов
   await editor.getByLabel("Вариант 1", { exact: true }).fill("4");
   await editor.getByLabel("Вариант 2", { exact: true }).fill("5");
   await editor.getByLabel("Вариант 1 правильный").check();
-  if (combined) {
-    await editor.getByRole("button", { name: "Готово", exact: true }).click();
-    await expect(editor.getByText("Сохранено", { exact: true })).toBeVisible();
-    await editor.getByRole("button", { name: "PDF", exact: true }).click();
-    await expect(dialog.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
-    await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
-    await page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ }).click();
-  } else {
-    await editor.getByRole("button", { name: "Сохранить", exact: true }).click();
-    await expect(editor.getByText("Тест сохранён и готов к назначению.")).toBeVisible();
-    await editor.getByRole("button", { name: "Просмотр ученика" }).click();
-    await expect(editor.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
-    await editor.getByRole("button", { name: "Закрыть", exact: true }).click();
-  }
-  if (assignmentShelf) await page.getByRole("link", { name: "Создать", exact: true }).click();
+  await editor.getByRole("button", { name: "Готово", exact: true }).click();
+  await expect(editor.getByText("Сохранено", { exact: true })).toBeVisible();
+  await editor.getByRole("button", { name: "PDF", exact: true }).click();
+  await expect(dialog.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
+  await page.getByRole("tab", { name: "Черновики", exact: true }).click();
+  await page.getByRole("link", { name: "Создать", exact: true }).click();
   await page.getByRole("link", { name: "Назначенные работы", exact: true }).click();
   const form = page.getByRole("form", { name: "Назначить работу" });
   await form.getByLabel("Материал или тест").selectOption({ label: "Материал E2E" });
@@ -131,13 +105,6 @@ test("Материалы без сдачи, поиск, избранное и с
   baseURL,
 }) => {
   test.setTimeout(90000);
-  const api = JSON.parse(
-    readFileSync(new URL("../../../backend/openapi.json", import.meta.url), "utf8"),
-  );
-  test.skip(
-    !api.components.schemas.StudentMaterialSummary || !studentLibrary,
-    "Нужны версии с библиотекой ученика",
-  );
   await setupTeacher(page, request);
   await page
     .getByRole("dialog")
@@ -224,16 +191,13 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
 }) => {
   test.setTimeout(90000);
   await setupTeacher(page, request);
-  let invite = "";
-  if (studentPractice) {
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Пригласить ученика", exact: true })
-      .click();
-    const link = page.getByLabel("Ссылка для приглашения", { exact: true });
-    await expect(link).toHaveValue(/\/invite#token=/);
-    invite = await link.inputValue();
-  }
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Пригласить ученика", exact: true })
+    .click();
+  const link = page.getByLabel("Ссылка для приглашения", { exact: true });
+  await expect(link).toHaveValue(/\/invite#token=/);
+  const invite = await link.inputValue();
   const calls: string[] = [];
   let failed = false;
   await page.route("**/api/v1/assignment-exams/russian?*", async (route) => {
@@ -255,15 +219,8 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
   });
   await page.goto("/teacher/tasks/bank");
   const first = page.getByRole("button", { name: "Номер 5 Паронимы" });
-  // При независимой проверке ops подключается frontend из main.
-  const legacy = page.getByRole("heading", { name: "Общий банк пока пуст" });
-  await expect(first.or(legacy)).toBeVisible();
+  await expect(first).toBeVisible();
   expect(calls).toEqual([]);
-  if (await legacy.isVisible()) {
-    await page.getByRole("button", { name: "К моим материалам" }).click();
-    await expect(page.getByRole("region", { name: "Черновик задания" })).toBeVisible();
-    return;
-  }
   await first.click();
   await page.getByRole("button", { name: "Добавить ABC123" }).click();
   await page.getByRole("button", { name: "Загрузить ещё" }).click();
@@ -296,30 +253,18 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
   await expect(dialog.getByLabel("Иван Тестов", { exact: true })).toBeChecked();
   await dialog.getByRole("button", { name: "Назначить", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  // В CI клиента сервер из main может ещё не передавать коды в истории.
-  const api = JSON.parse(
-    readFileSync(new URL("../../../backend/openapi.json", import.meta.url), "utf8"),
-  );
-  if (api.paths["/api/v1/assignment-exams/russian"]) {
-    await page.getByRole("tab", { name: "Банк", exact: true }).click();
-    await expect(page.getByText("Уже выдавали")).toBeVisible();
-    await page.getByLabel("Без ранее выданных").check();
-    await expect(page.getByText(/все задания уже выдавались/)).toBeVisible();
-  }
+  await page.getByRole("tab", { name: "Банк", exact: true }).click();
+  await expect(page.getByText("Уже выдавали")).toBeVisible();
+  await page.getByLabel("Без ранее выданных").check();
+  await expect(page.getByText(/все задания уже выдавались/)).toBeVisible();
   await page.getByRole("tab", { name: "Выдано", exact: true }).click();
-  if (assignmentShelf) {
-    const row = page.getByRole("link", { name: /Практика ЕГЭ по русскому языку/ });
-    await expect(row).toContainText("Иван Тестов");
-    await expect(row).toContainText("Без срока");
-    await row.click();
-  } else {
-    await expect(page.getByRole("heading", { name: "Русский язык · Практика ЕГЭ" })).toBeVisible();
-    await page.getByRole("link", { name: "Открыть", exact: true }).click();
-  }
+  const row = page.getByRole("link", { name: /Практика ЕГЭ по русскому языку/ });
+  await expect(row).toContainText("Иван Тестов");
+  await expect(row).toContainText("Без срока");
+  await row.click();
   const details = page.getByRole("region", { name: "Детали работы" });
   await expect(details.getByText("Первое условие")).toBeVisible();
   await expect(details.getByText("Второе условие")).toBeVisible();
-  if (!invite || !api.components.schemas.QuestionPreview?.properties.exam_number) return;
   const learner = await browser.newPage({ baseURL });
   try {
     await learner.goto(invite);

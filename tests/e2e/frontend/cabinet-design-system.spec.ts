@@ -1,4 +1,3 @@
-import { studentNextStep } from "../navigation";
 import { expect, test, type Page } from "@playwright/test";
 
 // Проверяется рабочая сборка: HTTP-фикстуры существуют только внутри теста.
@@ -101,7 +100,6 @@ test.describe("Issue #192 — общая оболочка рабочей сбо�
 test("Главная ученика показывает сохранённые ответы, сдачу, разбор и вход на урок @BR-123 @BR-143", async ({
   page,
 }, testInfo) => {
-  test.skip(!studentNextStep, "До обновления главной ученика");
   const start = Date.parse("2026-12-16T12:00:00Z");
   await page.clock.setFixedTime(new Date(start));
   const stamp = (minutes: number) => new Date(start + minutes * 60_000).toISOString();

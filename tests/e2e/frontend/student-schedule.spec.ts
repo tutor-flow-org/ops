@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { studentTimetable } from "../navigation";
 
 test("Расписание ученика, переходы, права и повтор переноса @BR-031 @BR-032 @BR-045 @BR-052", async ({
   page,
 }, testInfo) => {
-  test.skip(!studentTimetable, "До обновления расписания ученика");
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

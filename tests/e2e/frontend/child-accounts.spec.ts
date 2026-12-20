@@ -1,4 +1,3 @@
-import { studentNextStep } from "../navigation";
 import { expect, test } from "@playwright/test";
 
 for (const incoming of [false, true]) {
@@ -231,10 +230,8 @@ test("профиль ребёнка и самостоятельная смена
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/student");
   await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
-  if (studentNextStep) {
-    await page.getByRole("button", { name: /^Аккаунт:/ }).click();
-    await page.getByRole("menuitem", { name: "Профиль и вход", exact: true }).click();
-  } else await page.getByText("Подробнее: профиль и вход", { exact: true }).click();
+  await page.getByRole("button", { name: /^Аккаунт:/ }).click();
+  await page.getByRole("menuitem", { name: "Профиль и вход", exact: true }).click();
   await page.getByRole("button", { name: "Настроить профиль", exact: true }).click();
   await page.getByLabel("Отображаемое имя", { exact: true }).fill("Новое имя");
   await page.getByRole("button", { name: "Сохранить профиль", exact: true }).click();
