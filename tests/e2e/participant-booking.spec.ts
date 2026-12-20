@@ -1,4 +1,4 @@
-import { studentTimetable, selfBookingEnabled, personalBlocksTitle, reveal } from "./navigation";
+import { selfBookingEnabled, personalBlocksTitle, reveal } from "./navigation";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { register } from "./register";
@@ -143,28 +143,19 @@ test("назначение занятия, доступность самозап
       await schedule.getByRole("button", { name: "Следующая неделя" }).click();
       await expect(schedule.getByRole("button", { name: "Запись и удобные часы" })).toHaveCount(0);
     }
-    const lesson = studentTimetable
-      ? schedule
-          .getByRole("article", { name: "Занятие" })
-          .filter({ hasText: /14:00/ })
-          .filter({ hasText: "60 мин" })
-      : schedule.getByRole("listitem").filter({ hasText: /14:00/ }).filter({ hasText: "60 мин" });
+    const lesson = schedule
+      .getByRole("article", { name: "Занятие" })
+      .filter({ hasText: /14:00/ })
+      .filter({ hasText: "60 мин" });
     await expect(lesson).toContainText("Запланирован");
     // Запрос отмены не меняет занятие до решения преподавателя.
-    if (studentTimetable) {
-      await lesson.getByRole("button", { name: "Запросить отмену" }).click();
-      const requestDialog = student.getByRole("dialog", { name: "Отмена урока" });
-      await requestDialog.getByLabel("Сообщение преподавателю").fill("Перенос планов E2E");
-      await requestDialog.getByRole("button", { name: "Отправить запрос" }).click();
-      await expect(requestDialog).toHaveCount(0);
-    } else {
-      await lesson.getByRole("button", { name: "Запросы и серия" }).click();
-      await lesson.getByLabel("Действие", { exact: true }).selectOption("cancel");
-      await lesson.getByLabel("Причина (необязательно)").fill("Перенос планов E2E");
-      await lesson.getByRole("button", { name: "Отправить запрос" }).click();
-    }
+    await lesson.getByRole("button", { name: "Запросить отмену" }).click();
+    const requestDialog = student.getByRole("dialog", { name: "Отмена урока" });
+    await requestDialog.getByLabel("Сообщение преподавателю").fill("Перенос планов E2E");
+    await requestDialog.getByRole("button", { name: "Отправить запрос" }).click();
+    await expect(requestDialog).toHaveCount(0);
     await expect(
-      lesson.getByText(studentTimetable ? "Отмена, Ожидает решения" : "Отмена · Ожидает решения", {
+      lesson.getByText("Отмена, Ожидает решения", {
         exact: true,
       }),
     ).toBeVisible();
@@ -172,7 +163,7 @@ test("назначение занятия, доступность самозап
     // Отзыв автором проверяет BR-045 без зависимости от отдельной панели решения.
     await lesson.getByRole("button", { name: "Отозвать запрос" }).click();
     await expect(
-      lesson.getByText(studentTimetable ? "Отмена, Отозван" : "Отмена · Отозван", { exact: true }),
+      lesson.getByText("Отмена, Отозван", { exact: true }),
     ).toBeVisible();
     await expect(lesson).toContainText("Запланирован");
     if (!selfBookingEnabled) {

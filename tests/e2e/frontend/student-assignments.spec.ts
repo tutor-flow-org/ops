@@ -1,10 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { studentPractice } from "../navigation";
 
 test("Ученик решает задания ЕГЭ, сохраняет ответы и видит разбор после публикации @BR-131 @BR-143", async ({
   page,
 }, testInfo) => {
-  test.skip(!studentPractice, "До обновления заданий ученика");
   test.setTimeout(60000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

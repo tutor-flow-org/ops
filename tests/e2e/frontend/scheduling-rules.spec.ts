@@ -1,7 +1,6 @@
-import { assignmentShelf, legacyBooking } from "../navigation";
 import { expect, test } from "@playwright/test";
 
-const endings = legacyBooking ? ["until", "never"] : ["until", "never", "count"];
+const endings = ["until", "never", "count"];
 for (const end of endings) {
   test(`правило серии: ${end}, ограниченное окно календаря @BR-037`, async ({ page }, testInfo) => {
     const requests: Record<string, unknown>[] = [];
@@ -62,8 +61,8 @@ for (const end of endings) {
         "true",
       );
       await dialog.getByRole("button", { name: "Чт", exact: true }).click();
-      await dialog.getByLabel(assignmentShelf ? "Время Чт" : "Время · Чт").fill("16:30");
-      await dialog.getByLabel(assignmentShelf ? "Минуты Чт" : "Минуты · Чт").fill("45");
+      await dialog.getByLabel("Время Чт").fill("16:30");
+      await dialog.getByLabel("Минуты Чт").fill("45");
     }
     await dialog.getByLabel("Период повторения", { exact: false }).selectOption(frequency);
     await dialog.getByLabel("Интервал повторения", { exact: false }).fill("2");

@@ -1,14 +1,4 @@
-import {
-  studentNextStep,
-  studentTimetable,
-  studentPractice,
-  studentLibrary,
-  assignmentShelf,
-  legacyBooking,
-  selfBookingEnabled,
-  personalBlocksTitle,
-  reveal,
-} from "./navigation";
+import { selfBookingEnabled, personalBlocksTitle, reveal } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 const origin = `http://127.0.0.1:${process.env.TUTORFLOW_E2E_PREVIEW_PORT ?? "4175"}`;
@@ -70,14 +60,12 @@ test("прежние главные и журнал используют раб�
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`${origin}/student`);
   await expect(page.getByRole("heading", { name: /^Привет,/ })).toBeVisible();
-  if (studentNextStep) {
-    const mascot = page.getByRole("button", { name: "Подбросить звёздочку" });
-    await expect(mascot.locator('img[src="/student-main/fennec-star.webp"]')).toBeVisible();
-    await mascot.click();
-    await expect(page.getByRole("heading", { name: "Ближайшие уроки" })).toBeVisible();
-    await page.getByRole("link", { name: "Все задания", exact: true }).click();
-    await expect(page).toHaveURL(/\/student\/tasks$/);
-  } else await expect(page.locator('img[src="/student-main/planner.webp"]')).toBeVisible();
+  const mascot = page.getByRole("button", { name: "Подбросить звёздочку" });
+  await expect(mascot.locator('img[src="/student-main/fennec-star.webp"]')).toBeVisible();
+  await mascot.click();
+  await expect(page.getByRole("heading", { name: "Ближайшие уроки" })).toBeVisible();
+  await page.getByRole("link", { name: "Все задания", exact: true }).click();
+  await expect(page).toHaveURL(/\/student\/tasks$/);
   await page.goto(`${origin}/student/trainer`);
   await expect(page.locator('img[src="/student-trainer/target.webp"]')).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать тренировку", exact: true })).toBeDisabled();
@@ -98,16 +86,14 @@ test("локальный просмотр сохраняет профиль и �
   await page.getByRole("button", { name: "Добавить ученика", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Добавить ученика", exact: true });
   await dialog.getByRole("textbox", { name: "Имя", exact: true }).fill("Новый ученик в просмотре");
-  if (!legacyBooking)
-    await dialog.getByRole("textbox", { name: "Личная заметка" }).fill("Повторить дроби");
+  await dialog.getByRole("textbox", { name: "Личная заметка" }).fill("Повторить дроби");
   await dialog.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(
     page.getByRole("dialog", { name: "Новый ученик в просмотре", exact: true }),
   ).toBeVisible();
-  if (!legacyBooking)
-    await expect(
-      page.getByRole("dialog").getByText("Повторить дроби", { exact: true }),
-    ).toBeVisible();
+  await expect(
+    page.getByRole("dialog").getByText("Повторить дроби", { exact: true }),
+  ).toBeVisible();
   await page.goto(`${origin}/teacher/students`);
   await expect(page.getByText("Новый ученик в просмотре", { exact: true }).first()).toBeVisible();
 });
@@ -132,10 +118,7 @@ test("три рабочих кабинета доступны на узком э
       true,
     );
   }
-  const previewTools = page.getByText(
-    assignmentShelf ? "Просмотр тестовых данных" : "Просмотр · тестовые данные",
-    { exact: true },
-  );
+  const previewTools = page.getByText("Просмотр тестовых данных", { exact: true });
   await previewTools.click();
   await page.getByLabel("Состояние", { exact: true }).selectOption("error");
   await page.getByRole("button", { name: "Применить и сбросить данные" }).click();
@@ -233,7 +216,7 @@ for (const role of ["teacher", "student", "parent"]) {
       )
         requests.push(path);
     });
-    if (role === "teacher" && !legacyBooking) {
+    if (role === "teacher") {
       await page.goto(origin + "/teacher");
       await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toBeVisible();
       await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(
@@ -335,12 +318,6 @@ test("проверка ЕГЭ и ручного ответа, автосохра
   await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
   const review = page.getByRole("link", { name: /Краткий ответ и решение/ });
   await expect(review).toBeVisible();
-  const legacy = await page.getByRole("tab", { name: "Все сданные", exact: true }).isVisible();
-  if (legacy) {
-    await review.click();
-    await expect(page.getByRole("button", { name: "Сохранить проверку" })).toBeVisible();
-    return;
-  }
   await expect(page.getByRole("tab", { name: "К публикации: 1" })).toBeVisible();
   const search = page.getByRole("searchbox", { name: "Ученик или работа" });
   await search.fill("несуществующая работа");
@@ -511,15 +488,6 @@ test("финансы по месяцам и частичная оплата пр
     }),
   );
   await page.goto(origin + "/teacher/finance");
-  // До объединения frontend #40 в main нет графика и формы итогов с оплатой.
-  if (!assignmentShelf) {
-    await expect(page.getByRole("region", { name: "Ожидают оплаты" })).toContainText("Ева Ларина");
-    const history = page.getByRole("region", { name: "История поступлений" });
-    await history.getByLabel("Месяц поступлений").fill(month(-1));
-    await expect(history.getByRole("listitem")).toHaveCount(students.length);
-    await expect(history).toContainText("Анна Смирнова");
-    return;
-  }
   const chart = page.getByRole("group", { name: "Выберите месяц" });
   await expect(chart.getByRole("button")).toHaveCount(6);
   await expect(page.getByText("12,5%", { exact: false })).toBeVisible();
@@ -579,7 +547,8 @@ test("разделитель шапки продолжает границу ме
     "/teacher/tasks/mine",
     "/teacher/tasks/tests",
     "/teacher/tasks/works",
-    ...(assignmentShelf ? ["/teacher/tasks/tests?new=1", "/teacher/tasks/mine?materials=1"] : []),
+    "/teacher/tasks/tests?new=1",
+    "/teacher/tasks/mine?materials=1",
     "/teacher/review",
     "/teacher/settings",
     "/teacher/notifications",
@@ -601,48 +570,40 @@ test("разделитель шапки продолжает границу ме
     await page.goto(origin + path);
     await expect(switcher).toBeVisible();
     await expect(page.getByRole("main")).not.toHaveText("Загрузка…");
-    if (assignmentShelf && path.startsWith("/teacher")) {
+    if (path.startsWith("/teacher")) {
       const main = page.getByRole("main");
       await expect(main.getByRole("heading", { level: 1 }).first(), path).toBeVisible();
       await expect(main, path).not.toContainText(/[·•]/);
     }
     for (const width of [1440, 1280, 1279, 1024, 1023, 821, 820, 390]) {
       await page.setViewportSize({ width, height: 820 });
-      if (assignmentShelf) {
-        const background = await page.locator("main#cabinet-main").evaluate((main) => {
-          const workspace = main.parentElement!;
-          const app = getComputedStyle(workspace.parentElement!);
-          const wave = getComputedStyle(workspace, "::before");
-          return {
-            color: app.backgroundColor,
-            image: app.backgroundImage,
-            wave: wave.backgroundImage,
-            opacity: wave.opacity,
-          };
+      const background = await page.locator("main#cabinet-main").evaluate((main) => {
+        const workspace = main.parentElement!;
+        const app = getComputedStyle(workspace.parentElement!);
+        const wave = getComputedStyle(workspace, "::before");
+        return {
+          color: app.backgroundColor,
+          image: app.backgroundImage,
+          wave: wave.backgroundImage,
+          opacity: wave.opacity,
+        };
+      });
+      if (
+        path.startsWith("/teacher") ||
+        path === "/student" ||
+        path === "/student/schedule" ||
+        path === "/student/tasks" ||
+        path === "/student/materials"
+      )
+        expect(background, path).toMatchObject({
+          color: "rgb(248, 249, 253)",
+          image: expect.stringContaining("radial-gradient"),
+          wave: expect.stringContaining("/cabinet/dashboard/header-wave.svg"),
+          opacity: "0.29",
         });
-        if (
-          path.startsWith("/teacher") ||
-          (studentNextStep && path === "/student") ||
-          (studentTimetable && path === "/student/schedule") ||
-          (studentPractice && path === "/student/tasks") ||
-          (studentLibrary && path === "/student/materials")
-        )
-          expect(background, path).toMatchObject({
-            color: "rgb(248, 249, 253)",
-            image: expect.stringContaining("radial-gradient"),
-            wave: expect.stringContaining("/cabinet/dashboard/header-wave.svg"),
-            opacity: "0.29",
-          });
-        else expect(background.wave).not.toContain("header-wave.svg");
-      }
+      else expect(background.wave).not.toContain("header-wave.svg");
       const desktop = width > 820;
       await expect(page.locator("aside#cabinet-menu")).toHaveCount(desktop ? 1 : 0);
-      // В предыдущей шапке ширина логотипа и меню ещё не связаны.
-      if (!assignmentShelf) {
-        await expect(switcher).toBeInViewport();
-        await expect(page.getByRole("main")).toBeVisible();
-        continue;
-      }
       const geometry = () =>
         switcher.evaluate((button) => {
           const left = button.parentElement!;
@@ -671,7 +632,6 @@ test("разделитель шапки продолжает границу ме
   }
 });
 test("вкладки заданий, подбор ЕГЭ и ключ черновика @BR-110 @BR-117", async ({ page }) => {
-  test.skip(!assignmentShelf, "На предыдущем клиенте другая навигация");
   test.setTimeout(80000);
   await page.route("**/assignment-exams/russian?*", (route) =>
     route.fulfill({
