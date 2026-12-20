@@ -240,3 +240,161 @@ for (const role of ["teacher", "student", "parent"]) {
     }
   });
 }
+
+test("проверка ЕГЭ и ручного ответа, автосохранение, публикация и исправление @BR-117 @BR-140 @BR-143 @BR-144", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(65000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const client = page.request;
+  const api = origin + "/api/v1";
+  const headers = {
+    "x-csrf-token": (await (await client.get(api + "/auth/csrf")).json()).csrf_token,
+  };
+  async function send(path: string, data: object, method = "POST") {
+    const response = await client.fetch(api + path, { method, headers, data });
+    expect(response.ok(), path + " " + response.status()).toBeTruthy();
+    return response.json();
+  }
+  const cards = await (await client.get(api + "/students/cards")).json();
+  const card = cards.items.find((c: { account_id: string | null }) => c.account_id).id;
+  const items = [
+    {
+      question: {
+        answer_type: "short",
+        text: "Запишите половину трёх.",
+        points: 1,
+        answer_key: "1,5\nполтора",
+        options: [],
+        correct_indices: [],
+        file_ids: [],
+        links: [],
+      },
+    },
+    {
+      question: {
+        answer_type: "free",
+        text: "Объясните ход решения.",
+        points: 2,
+        options: [],
+        correct_indices: [],
+        file_ids: [],
+        links: [],
+      },
+    },
+  ];
+  async function submit(title: string, autoOnly = false) {
+    const exam = await send("/assignment-tests", {
+      title,
+      items: autoOnly ? items.slice(0, 1) : items,
+    });
+    const batch = await send("/works", {
+      card_ids: [card],
+      title,
+      items: [{ test_id: exam.id, test_version: exam.content_version }],
+    });
+    const path = "/me/teachers/" + card + "/works/" + batch.works[0].id;
+    const attempt = path + "/items/" + batch.item_ids[0] + "/test-attempt";
+    let state = await send(attempt, {});
+    for (const [i, q] of exam.items.entries()) {
+      state = await send(
+        attempt + "/answers/" + q.id,
+        { revision: state.revision, answer: i === 0 ? "1.5" : "Делим три на два." },
+        "PUT",
+      );
+    }
+    await send(attempt + "/submit", { revision: state.revision });
+    return path;
+  }
+  const path = await submit("Краткий ответ и решение");
+  await submit("Десятичные дроби", true);
+  const read = async () => (await (await client.get(api + path)).json()).items[0].result;
+  await page.goto(origin + "/teacher/review");
+  await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
+  const review = page.getByRole("link", { name: /Краткий ответ и решение/ });
+  await expect(review).toBeVisible();
+  const legacy = await page.getByRole("tab", { name: "Все сданные", exact: true }).isVisible();
+  if (legacy) {
+    await review.click();
+    await expect(page.getByRole("button", { name: "Сохранить проверку" })).toBeVisible();
+    return;
+  }
+  await expect(page.getByRole("tab", { name: "К публикации: 1" })).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Ученик или работа" });
+  await search.fill("несуществующая работа");
+  await expect(page.getByText("Ничего не найдено")).toBeVisible();
+  await search.fill("решение");
+  await expect(review).toBeVisible();
+  await page.getByRole("heading", { name: "Проверка", exact: true }).click();
+  await page.screenshot({ path: testInfo.outputPath("queue.png"), fullPage: true });
+  await review.click();
+  await expect(page.getByRole("heading", { name: "Задание 2", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Вопрос 1, 1 из 1" })).toBeVisible();
+  await page.getByRole("button", { name: "Поставить 1 из 2" }).click();
+  await page.getByText("Быстрые комментарии", { exact: true }).click();
+  await page.getByLabel("Новый шаблон").fill("Допиши проверку.");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await page.getByRole("button", { name: "Допиши проверку.", exact: true }).click();
+  await page.getByText("Быстрые комментарии", { exact: true }).click();
+  await expect(page.getByLabel("Комментарий к ответу")).toHaveValue("Допиши проверку.");
+  await page.getByLabel("Комментарий ученику").fill("Хорошая работа!");
+  await expect(page.getByText("Сохранено", { exact: true })).toBeVisible();
+  expect(await read()).toBeNull();
+  await page.getByRole("heading", { name: "Задание 2", exact: true }).click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: testInfo.outputPath("editor.png"), fullPage: true });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByRole("button", { name: "Посмотреть итог" })).toBeVisible();
+  expect(await page.locator("body").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(
+    true,
+  );
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: testInfo.outputPath("mobile.png"), fullPage: true });
+  await page.getByRole("button", { name: "Посмотреть итог" }).click();
+  await expect(page.getByText("Допиши проверку.")).toBeVisible();
+  await page.getByRole("button", { name: "Опубликовать", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Результат опубликован" })).toBeVisible();
+  expect(await read()).toMatchObject({ points: 2, maximum_points: 3, comment: "Хорошая работа!" });
+  await page.getByRole("button", { name: "Посмотреть результат" }).click();
+  await page.getByRole("button", { name: "Исправить оценку" }).click();
+  await page.getByRole("button", { name: "Поставить 2 из 2" }).click();
+  await expect(page.getByText("Сохранено", { exact: true })).toBeVisible();
+  expect((await read()).points).toBe(2);
+  await page.getByRole("button", { name: "Посмотреть итог" }).click();
+  await page.getByRole("button", { name: "Опубликовать исправление" }).click();
+  await page.getByRole("button", { name: "Следующая работа" }).click();
+  await expect(page.getByText("Десятичные дроби", { exact: true })).toBeVisible();
+  expect((await read()).points).toBe(3);
+  await page.getByRole("link", { name: "К списку работ" }).click();
+  await page.getByRole("tab", { name: "Опубликовано: 1" }).click();
+  await expect(review).toBeVisible();
+  // Скан проверяется вручную даже для задания с ключом.
+  const scan = await send("/assignment-tests", {
+    title: "Работа на бумаге",
+    items: items.slice(0, 1),
+  });
+  const paper = await send("/works", {
+    card_ids: [card],
+    title: scan.title,
+    items: [{ test_id: scan.id, paper: true }],
+  });
+  const image = await page.getByRole("heading", { name: "Проверка", exact: true }).screenshot();
+  await send("/paper-submissions", {
+    paper_version: scan.content_version,
+    card_id: card,
+    work_id: paper.works[0].id,
+    item_id: paper.item_ids[0],
+    pages: ["data:image/png;base64," + image.toString("base64")],
+  });
+  await page.goto(origin + "/teacher/review");
+  await page.getByRole("link", { name: /Работа на бумаге/ }).click();
+  await page.getByText("Увеличить", { exact: false }).first().click();
+  await expect(page.getByRole("img", { name: "Оригинал 1" })).toBeVisible();
+  await expect(page.getByText("Нужна оценка", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Поставить 0 из 1" }).click();
+  await page.getByRole("link", { name: "К списку работ" }).click();
+  await page.getByRole("tab", { name: "К публикации: 2" }).click();
+  await expect(page.getByRole("link", { name: /Работа на бумаге/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
