@@ -398,3 +398,138 @@ test("проверка ЕГЭ и ручного ответа, автосохра
   await expect(page.getByRole("link", { name: /Работа на бумаге/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("финансы по месяцам и частичная оплата при завершении @BR-061", async ({ page }, testInfo) => {
+  const now = new Date();
+  const local = new Date(now.valueOf() + 7 * 3600000);
+  const month = (shift: number) =>
+    new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + shift, 1))
+      .toISOString()
+      .slice(0, 7);
+  const values = [18200, 26300, 36100, 25800, 30200, 33975];
+  const months = values.map((amount, index) => ({
+    month: month(index - 5),
+    received: String(amount),
+    lessons: index + 8,
+    payments: 6,
+  }));
+  const students = [
+    "Анна Смирнова",
+    "Артём Волков",
+    "Лиза Морозова",
+    "Полина Ким",
+    "Михаил Орлов",
+    "Илья Попов",
+  ];
+  await page.route("**/lesson-payment-months", (route) => route.fulfill({ json: months }));
+  await page.route("**/lesson-payment-history?*", (route) => {
+    const period = new URL(route.request().url()).searchParams.get("from")?.slice(0, 7);
+    const sum = months.find((item) => item.month === period)?.received;
+    const items = sum
+      ? students.map((name, i) => ({
+          participant_name: name,
+          card_id: String(i),
+          lesson_id: String(i),
+          id: String(i),
+          received: {
+            amount: String(Number(sum) * [0.3, 0.22, 0.19, 0.16, 0.08, 0.05][i]),
+            currency: "RUB",
+          },
+          received_on: period + "-01",
+          starts_at: period + "-01T10:00:00Z",
+          revision: 1,
+          lesson_title: "Математика",
+        }))
+      : [];
+    return route.fulfill({ json: { items, next_after: null } });
+  });
+  let paid = false;
+  await page.route("**/lessons/first/payments/1/entries/*", async (route) => {
+    const req = route.request();
+    if (req.method() === "DELETE") {
+      paid = false;
+      await route.fulfill({ status: 204 });
+      return;
+    }
+    const { amount, expected_balance, received_on } = req.postDataJSON();
+    expect(amount).toBe("1200");
+    expect(expected_balance).toBe("1200");
+    paid = true;
+    await route.fulfill({
+      json: {
+        lesson_id: "first",
+        card_id: "1",
+        id: "entry",
+        participant_name: "Ева Ларина",
+        starts_at: now.toISOString(),
+        received: { amount, currency: "RUB" },
+        received_on,
+        revision: 1,
+      },
+    });
+  });
+  await page.route("**/lesson-receivables?*", (route) =>
+    route.fulfill({
+      json: {
+        items: paid
+          ? []
+          : [
+              {
+                lesson_id: "first",
+                card_id: "1",
+                participant_name: "Ева Ларина",
+                starts_at: now.toISOString(),
+                balance: "1200",
+                charged: "1900",
+                received: "700",
+                lesson_title: "Алгебра",
+              },
+            ],
+        next_after: null,
+      },
+    }),
+  );
+  await page.goto(origin + "/teacher/finance");
+  const chart = page.getByRole("group", { name: "Выберите месяц" });
+  await expect(chart.getByRole("button")).toHaveCount(6);
+  await expect(page.getByText("12,5%", { exact: false })).toBeVisible();
+  for (const width of [1440, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 970 });
+    await page.evaluate(() => document.fonts.ready);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBeTruthy();
+    await page.screenshot({
+      path: testInfo.outputPath("finance-" + width + ".png"),
+      fullPage: true,
+    });
+  }
+  await page.getByRole("button", { name: "Оплачено", exact: true }).click();
+  await expect(page.getByText("Все проведённые занятия оплачены.")).toBeVisible();
+  await page.getByRole("button", { name: "Отменить", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Оплачено", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Год", exact: true }).click();
+  await expect(chart.getByRole("button")).toHaveCount(12);
+  await page.getByRole("button", { name: "Всё время", exact: true }).click();
+  await expect(chart.getByRole("button")).toHaveCount(6);
+  const previous = chart.getByRole("button").nth(4);
+  await previous.focus();
+  await page.keyboard.press("Enter");
+  await expect(previous).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "История оплат" }).click();
+  await expect(page.getByLabel("Месяц оплаты")).toHaveValue(month(-1));
+  await page.getByRole("button", { name: "Подвести итог" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Частично" }).click();
+  await dialog.getByLabel("Получено, ₽").fill("1500");
+  await expect(dialog.getByText(/Останется к оплате · 400/)).toBeVisible();
+  await dialog.screenshot({ path: testInfo.outputPath("finance-lesson.png") });
+  const sent = page.waitForRequest(
+    (req) => req.url().endsWith("/completion") && req.method() === "POST",
+  );
+  await dialog.getByRole("button", { name: "Сохранить результат" }).click();
+  expect((await sent).postDataJSON().payments).toEqual([
+    expect.objectContaining({ amount: "1500.00" }),
+  ]);
+  await expect(dialog).toBeHidden();
+});
