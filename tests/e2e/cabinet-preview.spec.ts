@@ -1,5 +1,7 @@
 import {
   studentNextStep,
+  studentTimetable,
+  studentPractice,
   assignmentShelf,
   legacyBooking,
   selfBookingEnabled,
@@ -608,7 +610,12 @@ test("разделитель шапки продолжает границу ме
             opacity: wave.opacity,
           };
         });
-        if (path.startsWith("/teacher") || (studentNextStep && path === "/student"))
+        if (
+          path.startsWith("/teacher") ||
+          (studentNextStep && path === "/student") ||
+          (studentTimetable && path === "/student/schedule") ||
+          (studentPractice && path === "/student/tasks")
+        )
           expect(background, path).toMatchObject({
             color: "rgb(248, 249, 253)",
             image: expect.stringContaining("radial-gradient"),
