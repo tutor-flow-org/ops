@@ -121,16 +121,20 @@ test("три рабочих кабинета доступны на узком э
       true,
     );
   }
-  await page.getByText("Просмотр · тестовые данные", { exact: true }).click();
+  const previewTools = page.getByText(
+    assignmentShelf ? "Просмотр тестовых данных" : "Просмотр · тестовые данные",
+    { exact: true },
+  );
+  await previewTools.click();
   await page.getByLabel("Состояние", { exact: true }).selectOption("error");
   await page.getByRole("button", { name: "Применить и сбросить данные" }).click();
   await expect(page.getByRole("alert").first()).toBeVisible();
-  await page.getByText("Просмотр · тестовые данные", { exact: true }).click();
+  await previewTools.click();
   await page.getByRole("button", { name: "Восстановить API для повтора загрузки" }).click();
   await expect(
     page.getByRole("button", { name: "Восстановить API для повтора загрузки" }),
   ).toHaveCount(0);
-  await page.getByText("Просмотр · тестовые данные", { exact: true }).click();
+  await previewTools.click();
   await page.getByRole("button", { name: "Повторить", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Кабинет родителя", exact: true })).toBeVisible();
@@ -528,7 +532,7 @@ test("финансы по месяцам и частичная оплата пр
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Частично" }).click();
   await dialog.getByLabel("Получено, ₽").fill("1500");
-  await expect(dialog.getByText(/Останется к оплате · 400/)).toBeVisible();
+  await expect(dialog.getByText(/Останется к оплате 400/)).toBeVisible();
   await dialog.screenshot({ path: testInfo.outputPath("finance-lesson.png") });
   const sent = page.waitForRequest(
     (req) => req.url().endsWith("/completion") && req.method() === "POST",
@@ -577,6 +581,11 @@ test("разделитель шапки продолжает границу ме
     await page.goto(origin + path);
     await expect(switcher).toBeVisible();
     await expect(page.getByRole("main")).not.toHaveText("Загрузка…");
+    if (assignmentShelf && path.startsWith("/teacher")) {
+      const main = page.getByRole("main");
+      await expect(main.getByRole("heading", { level: 1 }).first(), path).toBeVisible();
+      await expect(main, path).not.toContainText(/[·•]/);
+    }
     for (const width of [1440, 1280, 1279, 1024, 1023, 821, 820, 390]) {
       await page.setViewportSize({ width, height: 820 });
       if (assignmentShelf) {
@@ -647,7 +656,8 @@ test("вкладки заданий, подбор ЕГЭ и ключ черно�
   await expect(page.getByText("Совпадений нет")).toBeVisible();
   await page.getByRole("link", { name: "Создать", exact: true }).click();
   await page.getByRole("button", { name: /Из банка/ }).click();
-  await page.getByRole("button", { name: "Номер 5 · Паронимы" }).click();
+  await page.getByRole("button", { name: "Номер 5 Паронимы" }).click();
+  await expect(page.getByRole("heading", { name: "№ 5 Паронимы", exact: true })).toBeVisible();
   const result = page.getByRole("article").filter({ hasText: "AF0012" });
   await result.getByRole("button", { name: "Ответ", exact: true }).click();
   await result.getByRole("button", { name: "Добавить в черновик" }).click();
@@ -667,7 +677,7 @@ test("вкладки заданий, подбор ЕГЭ и ключ черно�
     .click();
   await expect(page.getByRole("region", { name: "Черновик задания" })).toBeVisible();
   await page.getByRole("tab", { name: "Банк" }).click();
-  await page.getByRole("button", { name: "Номер 5 · Паронимы" }).click();
+  await page.getByRole("button", { name: "Номер 5 Паронимы" }).click();
   await result.getByRole("button", { name: "Ответ", exact: true }).click();
   await expect(result.getByLabel("Ключ для автопроверки")).toHaveValue("Пример");
   expect(

@@ -610,7 +610,10 @@ test("группы и серии: история, подготовка и вар
   await page.getByRole("button", { name: "Открыть группу", exact: true }).click();
   await page.getByText("Подробнее: занятия группы", { exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Занятия группы · две недели", exact: true }),
+    page.getByRole("heading", {
+      name: assignmentShelf ? "Занятия группы за две недели" : "Занятия группы · две недели",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Назначить работу группе", exact: true }),

@@ -148,7 +148,7 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
     });
   });
   await page.goto("/teacher/tasks/bank");
-  const first = page.getByRole("button", { name: "Номер 5 · Паронимы" });
+  const first = page.getByRole("button", { name: "Номер 5 Паронимы" });
   // При независимой проверке ops подключается frontend из main.
   const legacy = page.getByRole("heading", { name: "Общий банк пока пуст" });
   await expect(first.or(legacy)).toBeVisible();
@@ -163,7 +163,7 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
   await page.getByRole("button", { name: "Загрузить ещё" }).click();
   await expect(page.getByText("Второе условие")).toBeVisible();
   await expect(page.getByRole("article").filter({ hasText: "Первое условие" })).toHaveCount(1);
-  await page.getByRole("button", { name: "Номер 6 · Лексические ошибки" }).click();
+  await page.getByRole("button", { name: "Номер 6 Лексические ошибки" }).click();
   await expect(page.getByText(/Не удалось загрузить задания ФИПИ/)).toBeVisible();
   await page.getByRole("button", { name: "Повторить", exact: true }).click();
   await expect(page.getByText("Второе условие")).toBeVisible();
@@ -202,7 +202,7 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
   }
   await page.getByRole("tab", { name: "Выдано", exact: true }).click();
   if (assignmentShelf) {
-    const row = page.getByRole("link", { name: /Русский язык · Практика ЕГЭ/ });
+    const row = page.getByRole("link", { name: /Практика ЕГЭ по русскому языку/ });
     await expect(row).toContainText("Иван Тестов");
     await expect(row).toContainText("Без срока");
     await row.click();
