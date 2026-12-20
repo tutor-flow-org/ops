@@ -1,4 +1,4 @@
-import { reveal } from "../navigation";
+import { assignmentShelf, reveal } from "../navigation";
 import { expect, test } from "@playwright/test";
 
 const list = (items: unknown[]) => ({ items, next_after: null });
@@ -64,7 +64,9 @@ test("live mock smoke: создание материала UC-011 и загру�
   const empty = page.getByRole("heading", { name: "Пока нет материалов" });
   await expect(bank.or(empty)).toBeVisible();
   if (await bank.isVisible()) {
-    await page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ }).click();
+    if (assignmentShelf)
+      await page.getByRole("link", { name: "Мои материалы", exact: true }).click();
+    else await page.getByRole("tab", { name: /^(Мои задания|Черновики)$/ }).click();
     await reveal(page, "Мои материалы и коллекции", empty);
   }
   await expect(empty).toBeVisible();

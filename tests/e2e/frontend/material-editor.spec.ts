@@ -1,4 +1,4 @@
-import { reveal } from "../navigation";
+import { assignmentShelf, reveal } from "../navigation";
 import { expect, test } from "@playwright/test";
 
 test("коллекции и повтор сохранения материала без повторной загрузки вложений @BR-101 @BR-102", async ({
@@ -61,7 +61,7 @@ test("коллекции и повтор сохранения материала
     return reply({ status: 500, code: "unexpected_test_request" }, 500);
   });
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto("/teacher/tasks/mine");
+  await page.goto(assignmentShelf ? "/teacher/tasks/mine?materials=1" : "/teacher/tasks/mine");
   await page.addStyleTag({ content: ".cabinet-preview-tools { display: none !important; }" });
   const rename = page.getByRole("button", {
     name: "Переименовать коллекцию Исходная коллекция",

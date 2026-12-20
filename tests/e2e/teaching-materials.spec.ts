@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { reveal } from "./navigation";
+import { assignmentShelf, reveal } from "./navigation";
 import { expect, test, type Page, type APIRequestContext } from "@playwright/test";
 
 async function setupTeacher(page: Page, request: APIRequestContext) {
@@ -41,14 +41,14 @@ test("преподаватель сохраняет материал, готов
 }) => {
   await setupTeacher(page, request);
   const dialog = page.getByRole("dialog");
-  await page.goto("/teacher/tasks/mine");
+  await page.goto(assignmentShelf ? "/teacher/tasks/mine?materials=1" : "/teacher/tasks/mine");
   const library = page.getByText("Мои материалы и коллекции", { exact: true });
   await reveal(
     page,
     "Мои материалы и коллекции",
     page.getByRole("button", { name: "Новый материал", exact: true }).first(),
   );
-  const combined = await library.isVisible();
+  const combined = assignmentShelf || (await library.isVisible());
   await page.getByRole("button", { name: "Новый материал", exact: true }).first().click();
   await page.getByPlaceholder("Например, Уравнения с одной переменной").fill("Материал E2E");
   await page.getByLabel("Условие задания", { exact: true }).fill("Решите уравнение 2x = 8");
@@ -64,7 +64,11 @@ test("преподаватель сохраняет материал, готов
   await page.getByRole("button", { name: "condition.txt" }).click();
   expect((await download).suggestedFilename()).toBe("condition.txt");
   // В CI соседний frontend может быть как до, так и после объединения конструктора.
-  if (combined) {
+  if (assignmentShelf) {
+    await page.getByRole("tab", { name: "Выдано" }).click();
+    await page.getByRole("link", { name: "Создать", exact: true }).click();
+    await page.getByRole("button", { name: /Вручную/ }).click();
+  } else if (combined) {
     await page
       .getByRole("tab", { name: "Собрать", exact: true })
       .or(page.getByRole("button", { name: "Создать", exact: true }))
@@ -102,6 +106,7 @@ test("преподаватель сохраняет материал, готов
     await expect(editor.getByText("Сколько будет 2 + 2?", { exact: true })).toBeVisible();
     await editor.getByRole("button", { name: "Закрыть", exact: true }).click();
   }
+  if (assignmentShelf) await page.getByRole("link", { name: "Создать", exact: true }).click();
   await page.getByRole("link", { name: "Назначенные работы", exact: true }).click();
   const form = page.getByRole("form", { name: "Назначить работу" });
   await form.getByLabel("Материал или тест").selectOption({ label: "Материал E2E" });
@@ -196,8 +201,15 @@ test("ЕГЭ · подбор по запросу, повтор, черновик
     await expect(page.getByText(/все задания уже выдавались/)).toBeVisible();
   }
   await page.getByRole("tab", { name: "Выдано", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Русский язык · Практика ЕГЭ" })).toBeVisible();
-  await page.getByRole("link", { name: "Открыть", exact: true }).click();
+  if (assignmentShelf) {
+    const row = page.getByRole("link", { name: /Русский язык · Практика ЕГЭ/ });
+    await expect(row).toContainText("Иван Тестов");
+    await expect(row).toContainText("Без срока");
+    await row.click();
+  } else {
+    await expect(page.getByRole("heading", { name: "Русский язык · Практика ЕГЭ" })).toBeVisible();
+    await page.getByRole("link", { name: "Открыть", exact: true }).click();
+  }
   const details = page.getByRole("region", { name: "Детали работы" });
   await expect(details.getByText("Первое условие")).toBeVisible();
   await expect(details.getByText("Второе условие")).toBeVisible();

@@ -1,4 +1,4 @@
-import { legacyBooking, selfBookingEnabled } from "../navigation";
+import { assignmentShelf, legacyBooking, selfBookingEnabled } from "../navigation";
 import { expect, test, type Page } from "@playwright/test";
 
 const fixedNow = new Date("2026-12-14T12:30:00Z");
@@ -430,7 +430,9 @@ test("банк вопросов: создание, исправление, ко�
   const previous = page.getByText("Подробнее: банк отдельных вопросов", { exact: true });
   await expect(mine.or(previous)).toBeVisible();
   if (await mine.isVisible()) {
-    await mine.click();
+    if (assignmentShelf)
+      await page.getByRole("link", { name: "Мои материалы", exact: true }).click();
+    else await mine.click();
     await page.getByText("Личный банк вопросов", { exact: true }).click();
   } else {
     await previous.click();

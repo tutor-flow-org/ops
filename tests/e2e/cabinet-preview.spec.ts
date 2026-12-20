@@ -1,4 +1,10 @@
-import { legacyBooking, selfBookingEnabled, personalBlocksTitle, reveal } from "./navigation";
+import {
+  assignmentShelf,
+  legacyBooking,
+  selfBookingEnabled,
+  personalBlocksTitle,
+  reveal,
+} from "./navigation";
 import { expect, test } from "@playwright/test";
 
 const origin = `http://127.0.0.1:${process.env.TUTORFLOW_E2E_PREVIEW_PORT ?? "4175"}`;
@@ -549,6 +555,7 @@ test("разделитель шапки продолжает границу ме
     "/teacher/tasks/mine",
     "/teacher/tasks/tests",
     "/teacher/tasks/works",
+    ...(assignmentShelf ? ["/teacher/tasks/tests?new=1", "/teacher/tasks/mine?materials=1"] : []),
     "/teacher/review",
     "/teacher/settings",
     "/teacher/notifications",
@@ -572,6 +579,27 @@ test("разделитель шапки продолжает границу ме
     await expect(page.getByRole("main")).not.toHaveText("Загрузка…");
     for (const width of [1440, 1280, 1279, 1024, 1023, 821, 820, 390]) {
       await page.setViewportSize({ width, height: 820 });
+      if (assignmentShelf) {
+        const background = await page.locator("main#cabinet-main").evaluate((main) => {
+          const workspace = main.parentElement!;
+          const app = getComputedStyle(workspace.parentElement!);
+          const wave = getComputedStyle(workspace, "::before");
+          return {
+            color: app.backgroundColor,
+            image: app.backgroundImage,
+            wave: wave.backgroundImage,
+            opacity: wave.opacity,
+          };
+        });
+        if (path.startsWith("/teacher"))
+          expect(background, path).toMatchObject({
+            color: "rgb(248, 249, 253)",
+            image: expect.stringContaining("radial-gradient"),
+            wave: expect.stringContaining("/cabinet/dashboard/header-wave.svg"),
+            opacity: "0.29",
+          });
+        else expect(background.wave).not.toContain("header-wave.svg");
+      }
       const desktop = width > 820;
       await expect(page.locator("aside#cabinet-menu")).toHaveCount(desktop ? 1 : 0);
       const geometry = () =>
@@ -600,4 +628,49 @@ test("разделитель шапки продолжает границу ме
       });
     }
   }
+});
+test("вкладки заданий, подбор ЕГЭ и ключ черновика @BR-110 @BR-117", async ({ page }) => {
+  test.skip(!assignmentShelf, "На предыдущем клиенте другая навигация");
+  test.setTimeout(80000);
+  await page.route("**/assignment-exams/russian?*", (route) =>
+    route.fulfill({
+      json: {
+        items: [{ code: "AF0012", text: "Выберите слово.\nПробный вопрос." }],
+        next_page: null,
+      },
+    }),
+  );
+  await page.goto(origin + "/teacher/tasks");
+  await page.addStyleTag({ content: ".cabinet-preview-tools {display:none!important}" });
+  await expect(page.getByRole("heading", { name: "Последние работы" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Работа или ученик" }).fill("Отсутствующая работа");
+  await expect(page.getByText("Совпадений нет")).toBeVisible();
+  await page.getByRole("link", { name: "Создать", exact: true }).click();
+  await page.getByRole("button", { name: /Из банка/ }).click();
+  await page.getByRole("button", { name: "Номер 5 · Паронимы" }).click();
+  const result = page.getByRole("article").filter({ hasText: "AF0012" });
+  await result.getByRole("button", { name: "Ответ", exact: true }).click();
+  await result.getByRole("button", { name: "Добавить в черновик" }).click();
+  await result.getByLabel("Ключ для автопроверки").fill("Пример");
+  await expect(
+    page.getByLabel("Состав черновика").getByText("Сохранено", { exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.getByRole("tab", { name: "Черновики" }).click();
+  await page.reload();
+  await page.addStyleTag({ content: ".cabinet-preview-tools {display:none!important}" });
+  const search = page.getByRole("searchbox", { name: "Поиск по названию" });
+  await search.fill("Практика");
+  await page
+    .getByRole("button", { name: /Практика ЕГЭ.*Продолжить/ })
+    .first()
+    .click();
+  await expect(page.getByRole("region", { name: "Черновик задания" })).toBeVisible();
+  await page.getByRole("tab", { name: "Банк" }).click();
+  await page.getByRole("button", { name: "Номер 5 · Паронимы" }).click();
+  await result.getByRole("button", { name: "Ответ", exact: true }).click();
+  await expect(result.getByLabel("Ключ для автопроверки")).toHaveValue("Пример");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
 });

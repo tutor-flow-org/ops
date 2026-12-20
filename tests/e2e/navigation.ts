@@ -1,7 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 
 // Пока CI собирает соседние репозитории из main, поддерживаем также клиент до появления флага.
+export const assignmentShelf = existsSync(
+  new URL("../../../frontend/src/features/assignments/ui/tests/issued-works.tsx", import.meta.url),
+);
 export const legacyBooking = !readFileSync(
   new URL("../../../frontend/src/config/env.ts", import.meta.url),
   "utf8",
