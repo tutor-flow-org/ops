@@ -1,4 +1,5 @@
 import {
+  studentNextStep,
   assignmentShelf,
   legacyBooking,
   selfBookingEnabled,
@@ -66,7 +67,14 @@ test("прежние главные и журнал используют раб�
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`${origin}/student`);
   await expect(page.getByRole("heading", { name: /^Привет,/ })).toBeVisible();
-  await expect(page.locator('img[src="/student-main/planner.webp"]')).toBeVisible();
+  if (studentNextStep) {
+    const mascot = page.getByRole("button", { name: "Подбросить звёздочку" });
+    await expect(mascot.locator('img[src="/student-main/fennec-star.webp"]')).toBeVisible();
+    await mascot.click();
+    await expect(page.getByRole("heading", { name: "Ближайшие уроки" })).toBeVisible();
+    await page.getByRole("link", { name: "Все задания", exact: true }).click();
+    await expect(page).toHaveURL(/\/student\/tasks$/);
+  } else await expect(page.locator('img[src="/student-main/planner.webp"]')).toBeVisible();
   await page.goto(`${origin}/student/trainer`);
   await expect(page.locator('img[src="/student-trainer/target.webp"]')).toBeVisible();
   await expect(page.getByRole("button", { name: "Начать тренировку", exact: true })).toBeDisabled();
@@ -600,7 +608,7 @@ test("разделитель шапки продолжает границу ме
             opacity: wave.opacity,
           };
         });
-        if (path.startsWith("/teacher"))
+        if (path.startsWith("/teacher") || (studentNextStep && path === "/student"))
           expect(background, path).toMatchObject({
             color: "rgb(248, 249, 253)",
             image: expect.stringContaining("radial-gradient"),
