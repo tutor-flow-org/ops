@@ -533,3 +533,71 @@ test("финансы по месяцам и частичная оплата пр
   ]);
   await expect(dialog).toBeHidden();
 });
+
+test("разделитель шапки продолжает границу меню во всех разделах @BR-003", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120000);
+  const paths = [
+    "/teacher/finance",
+    "/teacher",
+    "/teacher/schedule",
+    "/teacher/students",
+    "/teacher/groups",
+    "/teacher/tasks",
+    "/teacher/tasks/bank",
+    "/teacher/tasks/mine",
+    "/teacher/tasks/tests",
+    "/teacher/tasks/works",
+    "/teacher/review",
+    "/teacher/settings",
+    "/teacher/notifications",
+    "/student",
+    "/student/schedule",
+    "/student/tasks",
+    "/student/materials",
+    "/student/trainer",
+    "/student/exam",
+    "/student/progress",
+    "/student/notifications",
+    "/parent",
+    "/parent/schedule",
+    "/parent/notifications",
+  ];
+  const switcher = page.getByRole("button", { name: "Кабинеты и сайт", exact: true });
+  for (const path of paths) {
+    await page.setViewportSize({ width: 1440, height: 820 });
+    await page.goto(origin + path);
+    await expect(switcher).toBeVisible();
+    await expect(page.getByRole("main")).not.toHaveText("Загрузка…");
+    for (const width of [1440, 1280, 1279, 1024, 1023, 821, 820, 390]) {
+      await page.setViewportSize({ width, height: 820 });
+      const desktop = width > 820;
+      await expect(page.locator("aside#cabinet-menu")).toHaveCount(desktop ? 1 : 0);
+      const geometry = () =>
+        switcher.evaluate((button) => {
+          const left = button.parentElement!;
+          const side = document.querySelector("aside#cabinet-menu");
+          const a = left.getBoundingClientRect();
+          const b = side?.getBoundingClientRect();
+          return {
+            border: getComputedStyle(left).borderRightWidth,
+            offset: b ? a.right - b.right : null,
+            seam: b ? a.bottom - b.top : null,
+            inside: button.getBoundingClientRect().right <= a.right,
+          };
+        });
+      if (path === "/teacher/finance" && [1440, 1024, 390].includes(width))
+        await page.screenshot({
+          path: testInfo.outputPath(`header-${width}.png`),
+          clip: { x: 0, y: 0, width: Math.min(width, 470), height: 190 },
+        });
+      await expect.poll(geometry, `${path} · ${width}px`).toEqual({
+        border: desktop ? "1px" : "0px",
+        offset: desktop ? 0 : null,
+        seam: desktop ? 0 : null,
+        inside: true,
+      });
+    }
+  }
+});
