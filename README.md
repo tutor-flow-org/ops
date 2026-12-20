@@ -14,7 +14,7 @@ python3 scripts/check.py rule BR-001 BR-002
 
 Полная проверка: конфигурация Compose, Prometheus rules, документы и владельцы модулей, рабочая и demo-сборки frontend. Playwright проверяет настоящий backend/PostgreSQL с тестовым Inbox (включая регистрацию и отзыв приглашений), рабочий интерфейс с изолированными HTTP-ответами, demo и DEV preview. Все эти наборы обязательны в integration CI; результаты в отдельных каталогах. Изолированные E2E-порты выбираются из манифеста workspace либо выделяются локально. Маркеры pytest и теги Playwright связывают тесты с BR; адресная проверка не заменяет полный интеграционный тест.
 
-По умолчанию тесты проверяют ручное назначение уроков без публикации свободных часов. Для проверки самозаписи задай `VITE_SELF_BOOKING=1` при сборке frontend и запуске Playwright, а также `TUTORFLOW_HTTP_SELF_BOOKING_ENABLED=true` для backend.
+По умолчанию тесты проверяют ручное назначение, перенос, отмену и восстановление уроков без публикации свободных часов. Пока идёт обновление репозиториев, для старого клиента без флага в `frontend/src/config/env.ts` остаётся обязательным сценарий с публикацией часов. Для проверки самозаписи задай `VITE_SELF_BOOKING=1` при сборке frontend и запуске Playwright, а также `TUTORFLOW_HTTP_SELF_BOOKING_ENABLED=true` для backend.
 
 Для управляемого DEV используй `python3 ../agents/scripts/workspace.py up <задача>` из основного agents. `deploy/compose.yaml` — PostgreSQL/Mailpit, `deploy/compose.dev.yaml` добавляет API и frontend с отдельными образами, тестовыми ключами и миграцией перед стартом. Пароли в .dev.env workspace, не в Git.
 

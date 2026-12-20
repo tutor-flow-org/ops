@@ -1,9 +1,15 @@
+import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export const selfBookingEnabled = process.env.VITE_SELF_BOOKING === "1";
+// Пока CI собирает соседние репозитории из main, поддерживаем также клиент до появления флага.
+export const legacyBooking = !readFileSync(
+  new URL("../../../frontend/src/config/env.ts", import.meta.url),
+  "utf8",
+).includes("VITE_SELF_BOOKING");
+export const selfBookingEnabled = legacyBooking || process.env.VITE_SELF_BOOKING === "1";
 export const personalBlocksTitle = selfBookingEnabled
   ? "Подробнее: личные блоки и запись"
-  : "Подробнее: личные блоки";
+  : "Личные блоки";
 
 // Support the transition from standalone panels to the same panels inside a disclosure.
 export async function reveal(page: Page, title: string, target: Locator) {

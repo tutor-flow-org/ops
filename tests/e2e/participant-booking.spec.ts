@@ -34,7 +34,7 @@ function nextMonday() {
   return date.toISOString().slice(0, 10);
 }
 
-test("назначение занятия, доступность самозаписи и запрос отмены @BR-005 @BR-007 @BR-098 @BR-065 @BR-066 @BR-067 @BR-068 @BR-045", async ({
+test("назначение занятия, доступность самозаписи и запрос отмены @BR-005 @BR-007 @BR-098 @BR-065 @BR-066 @BR-067 @BR-068 @BR-045 @BR-046", async ({
   browser,
   request,
   baseURL,
@@ -152,6 +152,7 @@ test("назначение занятия, доступность самозап
       await expect(teacher.getByRole("region", { name: "Свободное время и запись" })).toHaveCount(
         0,
       );
+      await teacher.keyboard.press("Escape");
       await teacher.getByRole("button", { name: "Урок", exact: true }).first().click();
       const form = teacher.getByRole("dialog", { name: "Новый урок", exact: true });
       await form.getByRole("combobox", { name: "Ученик", exact: true }).click();
@@ -181,6 +182,25 @@ test("назначение занятия, доступность самозап
     await lesson.getByRole("button", { name: "Отозвать запрос" }).click();
     await expect(lesson.getByText("Отмена · Отозван", { exact: true })).toBeVisible();
     await expect(lesson).toContainText("Запланирован");
+    if (!selfBookingEnabled) {
+      await teacher.goto(`/teacher/schedule?view=week&date=${day}`);
+      await teacher.getByRole("button", { name: /Иван.*14:00/ }).click();
+      await teacher.getByRole("button", { name: "Перенести", exact: true }).click();
+      const move = teacher.getByRole("dialog", { name: "Перенести урок", exact: true });
+      await move.getByLabel("Время", { exact: true }).fill("15:00");
+      await move.getByRole("button", { name: "Сохранить новое время" }).click();
+      await expect(move).toHaveCount(0);
+      await teacher.keyboard.press("Escape");
+      await teacher.getByRole("button", { name: /Иван.*15:00/ }).click();
+      const cancelButton = teacher.getByRole("button", { name: "Отменить урок", exact: true });
+      await cancelButton.click();
+      const cancel = teacher.getByRole("dialog", { name: "Отменить урок?", exact: true });
+      await cancel.getByLabel(/Причина отмены/).fill("Перенос планов");
+      await cancel.getByRole("button", { name: "Отменить урок", exact: true }).click();
+      await expect(cancel).toHaveCount(0);
+      await teacher.getByRole("button", { name: "Восстановить урок", exact: true }).click();
+      await expect(cancelButton).toBeVisible();
+    }
   } finally {
     await Promise.all([teacherContext.close(), studentContext.close()]);
   }

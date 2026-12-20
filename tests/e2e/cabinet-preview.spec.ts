@@ -1,4 +1,4 @@
-import { selfBookingEnabled, personalBlocksTitle } from "./navigation";
+import { legacyBooking, selfBookingEnabled, personalBlocksTitle, reveal } from "./navigation";
 import { expect, test } from "@playwright/test";
 
 const origin = `http://127.0.0.1:${process.env.TUTORFLOW_E2E_PREVIEW_PORT ?? "4175"}`;
@@ -137,7 +137,7 @@ test("несколько учеников без группы и личная з
   await form.getByRole("combobox", { name: "Ученик", exact: true }).click();
   await page.getByRole("option", { name: "Александр Иванов", exact: true }).click();
   await form.getByLabel("Стоимость урока, ₽", { exact: false }).fill("2000");
-  await form.getByText("Подробнее: дополнительные участники", { exact: true }).click();
+  await form.getByText(/^(Добавить ученика|Подробнее: дополнительные участники)$/).click();
   await form.getByRole("checkbox", { name: "Мария Смирнова", exact: true }).check();
   await form.getByLabel("Стоимость для Мария Смирнова, ₽", { exact: false }).fill("1500");
   await form.getByLabel("Дата", { exact: true }).fill(date);
@@ -175,6 +175,7 @@ test("несколько учеников без группы и личная з
   await blocks.getByLabel("Длительность в минутах", { exact: true }).fill("60");
   await blocks.getByRole("button", { name: "Добавить личный блок", exact: true }).click();
   await expect(blocks.getByText("Личный блок добавлен.", { exact: true })).toBeVisible();
+  if (!selfBookingEnabled) await page.keyboard.press("Escape");
   const busy = page.getByRole("note", {
     name: new RegExp(`Личная занятость: ${date}, 08:30–09:30`),
   });
@@ -205,7 +206,7 @@ for (const role of ["teacher", "student", "parent"]) {
       )
         requests.push(path);
     });
-    if (role === "teacher") {
+    if (role === "teacher" && !legacyBooking) {
       await page.goto(origin + "/teacher");
       await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toBeVisible();
       await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(
@@ -220,7 +221,7 @@ for (const role of ["teacher", "student", "parent"]) {
       page.getByRole("heading", { name: "Расписание", exact: true }).first(),
     ).toBeVisible();
     if (role === "teacher") {
-      await page.getByText(/^Подробнее: личные блоки/).click();
+      await reveal(page, personalBlocksTitle, page.getByLabel("Дата и время", { exact: true }));
       await expect(page.getByLabel("Дата и время", { exact: true })).toBeVisible();
     } else {
       await expect(page.getByText("Подготовка к ЕГЭ", { exact: true }).first()).toBeVisible();
