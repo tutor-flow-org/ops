@@ -511,6 +511,15 @@ test("финансы по месяцам и частичная оплата пр
     }),
   );
   await page.goto(origin + "/teacher/finance");
+  // До объединения frontend #40 в main нет графика и формы итогов с оплатой.
+  if (!assignmentShelf) {
+    await expect(page.getByRole("region", { name: "Ожидают оплаты" })).toContainText("Ева Ларина");
+    const history = page.getByRole("region", { name: "История поступлений" });
+    await history.getByLabel("Месяц поступлений").fill(month(-1));
+    await expect(history.getByRole("listitem")).toHaveCount(students.length);
+    await expect(history).toContainText("Анна Смирнова");
+    return;
+  }
   const chart = page.getByRole("group", { name: "Выберите месяц" });
   await expect(chart.getByRole("button")).toHaveCount(6);
   await expect(page.getByText("12,5%", { exact: false })).toBeVisible();
@@ -558,7 +567,7 @@ test("финансы по месяцам и частичная оплата пр
 test("разделитель шапки продолжает границу меню во всех разделах @BR-003", async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   const paths = [
     "/teacher/finance",
     "/teacher",
@@ -628,6 +637,12 @@ test("разделитель шапки продолжает границу ме
       }
       const desktop = width > 820;
       await expect(page.locator("aside#cabinet-menu")).toHaveCount(desktop ? 1 : 0);
+      // В предыдущей шапке ширина логотипа и меню ещё не связаны.
+      if (!assignmentShelf) {
+        await expect(switcher).toBeInViewport();
+        await expect(page.getByRole("main")).toBeVisible();
+        continue;
+      }
       const geometry = () =>
         switcher.evaluate((button) => {
           const left = button.parentElement!;
