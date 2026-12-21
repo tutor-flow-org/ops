@@ -34,12 +34,13 @@ const lesson = (id: string, starts_at: string, outcome = "unrecorded") => ({
     },
   ],
 });
-async function fixture(page: Page) {
+async function fixture(page: Page, backlog: ReturnType<typeof lesson>[] = []) {
   await page.clock.install({ time: fixedNow });
   const calls: { path: string; method: string; body: Record<string, unknown> }[] = [];
   const unexpected: string[] = [];
   const lessons = [
     lesson("old", "2026-12-13T10:00:00Z"),
+    ...backlog,
     lesson("held", "2026-12-14T09:00:00Z", "held"),
     lesson("not-held", "2026-12-14T10:00:00Z", "not_held"),
     lesson("live", "2026-12-14T12:00:00Z"),
@@ -117,6 +118,7 @@ async function fixture(page: Page) {
             lessons.filter(
               (item) =>
                 item.outcome === "unrecorded" &&
+                Date.parse(item.starts_at) >= Date.parse(url.searchParams.get("from")!) &&
                 Date.parse(item.starts_at) + 3600000 <= fixedNow.getTime(),
             ),
           ),
@@ -270,9 +272,7 @@ for (const width of [1440, 390]) {
     await expect(page.getByRole("heading", { name: "Сегодня в работе" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toContainText("осталось 2");
     await expect(page.getByText("Не состоялось", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(
-      0,
-    );
+    await expect(page.getByRole("link", { name: /Доступные часы|Свободных окон/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Ждут проверки/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /Ожидают оплаты/ })).toBeVisible();
 
@@ -319,6 +319,68 @@ for (const width of [1440, 390]) {
     await expect(page.getByText("Запись на занятия", { exact: true })).toHaveCount(0);
     expect(unexpected).toEqual([]);
   });
+  test(`главная: все занятия без отметки, фильтр и возврат к списку @BR-054 ${width}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 820 });
+    const { calls, unexpected } = await fixture(page, [
+      ...["12", "11", "10", "09", "08"].map((day) =>
+        lesson("past-" + day, "2026-12-" + day + "T10:00:00Z"),
+      ),
+      lesson("outside", "2026-11-20T08:30:00Z"),
+    ]);
+    await page.goto("/teacher");
+    const attention = page.locator("section").filter({
+      has: page.getByRole("heading", { name: "Требует внимания", exact: true }),
+    });
+    const showAll = attention.getByRole("button", { name: "Показать все", exact: true });
+    const mark = attention.getByRole("button", { name: "Отметить", exact: true });
+    await expect(mark).toHaveCount(5);
+    await expect(attention.getByText("6", { exact: true })).toBeVisible();
+    await expect(page.getByText("Подробнее: занятия без отметки")).toHaveCount(0);
+    await showAll.click();
+    const list = page.getByRole("dialog", { name: "Занятия без отметки" });
+    const rows = list.getByRole("listitem");
+    const since = list.getByLabel("Показывать с даты");
+    await expect(rows).toHaveCount(6);
+    await expect(since).toHaveValue("2026-11-30");
+    await since.fill("2026-12-14");
+    await expect(list.getByText("За этот период нет занятий без отметки")).toBeVisible();
+    await since.fill("2026-11-01");
+    await expect(rows).toHaveCount(7);
+    await expect(list.getByText("Без отметки: 7")).toBeVisible();
+    expect(await list.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`pending-lessons-${width}.png`) });
+    await page.keyboard.press("Escape");
+    await expect(showAll).toBeFocused();
+    await expect(attention.getByText("6", { exact: true })).toBeVisible();
+    await showAll.click();
+    await expect(since).toHaveValue("2026-11-30");
+    await since.fill("2026-11-01");
+    await expect(rows).toHaveCount(7);
+
+    for (const [id, remaining] of [
+      ["outside", 6],
+      ["past-08", 5],
+    ] as const) {
+      await rows.last().getByRole("button").click();
+      const result = page.getByRole("dialog", { name: "Результат занятия" });
+      await result.getByRole("radio", { name: "Не состоялось" }).check();
+      await result.getByRole("button", { name: "Сохранить результат" }).click();
+      await expect(result).toHaveCount(0);
+      await expect(rows).toHaveCount(remaining);
+      await expect(since).toHaveValue("2026-11-01");
+      expect(calls.filter((item) => item.path === "/lessons/" + id + "/completion")).toHaveLength(
+        1,
+      );
+    }
+    await page.keyboard.press("Escape");
+    await expect(list).toHaveCount(0);
+    await expect(mark).toHaveCount(5);
+    await expect(showAll).toHaveCount(0);
+    expect(unexpected).toEqual([]);
+  });
+
   test(`назначение из занятия: снимок, исключения и повтор после отказа @BR-122 @BR-124 ${width}`, async ({
     page,
   }, testInfo) => {
