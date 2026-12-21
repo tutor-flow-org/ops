@@ -295,6 +295,7 @@ for (const width of [1440, 390]) {
     await expect
       .poll(() => calls.filter((item) => item.path === "/lessons/live/completion").length)
       .toBe(1);
+    await expect(dialog.getByRole("button", { name: "Сохранить результат" })).toBeEnabled();
     await page.keyboard.press("Escape");
     await expect(page.getByText("Не состоялось", { exact: true })).toHaveCount(2);
     await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toContainText("осталось 1");
@@ -311,7 +312,9 @@ for (const width of [1440, 390]) {
     await expect
       .poll(() => calls.filter((item) => item.path === "/lessons/old/completion").length)
       .toBe(1);
-    await page.keyboard.press("Escape");
+    await expect(dialog.getByRole("button", { name: "Сохранить результат" })).toBeEnabled();
+    await dialog.getByRole("button", { name: "Закрыть", exact: true }).first().click();
+    await expect(dialog).toHaveCount(0);
     await expect(attention.getByText("Всё в порядке", { exact: true })).toBeVisible();
     await expect(page.getByText("Запись на занятия", { exact: true })).toHaveCount(0);
     expect(unexpected).toEqual([]);
