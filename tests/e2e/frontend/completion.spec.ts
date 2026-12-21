@@ -295,6 +295,7 @@ for (const width of [1440, 390]) {
     await expect
       .poll(() => calls.filter((item) => item.path === "/lessons/live/completion").length)
       .toBe(1);
+    await expect(dialog.getByRole("button", { name: "Сохранить результат" })).toBeEnabled();
     await page.keyboard.press("Escape");
     await expect(page.getByText("Не состоялось", { exact: true })).toHaveCount(2);
     await expect(page.getByRole("link", { name: /Уроков сегодня/ })).toContainText("осталось 1");
@@ -303,8 +304,18 @@ for (const width of [1440, 390]) {
     );
     expect(unexpected).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath(`overview-${width}.png`), fullPage: true });
-    await page.getByText("Подробнее: занятия без отметки", { exact: true }).click();
-    await expect(page.getByRole("region", { name: "Занятия без результата" })).toBeVisible();
+    await expect(attention.getByRole("button", { name: "Показать все" })).toHaveCount(0);
+    await attention.getByRole("button", { name: "Отметить", exact: true }).click();
+    await expect(dialog.getByRole("form", { name: "Результат занятия" })).toBeVisible();
+    await dialog.getByRole("radio", { name: "Не состоялось", exact: true }).check();
+    await dialog.getByRole("button", { name: "Сохранить результат", exact: true }).click();
+    await expect
+      .poll(() => calls.filter((item) => item.path === "/lessons/old/completion").length)
+      .toBe(1);
+    await expect(dialog.getByRole("button", { name: "Сохранить результат" })).toBeEnabled();
+    await dialog.getByRole("button", { name: "Закрыть", exact: true }).first().click();
+    await expect(dialog).toHaveCount(0);
+    await expect(attention.getByText("Всё в порядке", { exact: true })).toBeVisible();
     await expect(page.getByText("Запись на занятия", { exact: true })).toHaveCount(0);
     expect(unexpected).toEqual([]);
   });
